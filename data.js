@@ -1,0 +1,55 @@
+export const H=3600000, D=24*H;
+export const rooms=[
+{id:'halle',name:'Fahrzeughalle',price:18000,cap:1,unit:'Stellplatz'},
+{id:'spind',name:'Umkleide',price:4000,cap:10,unit:'Spinde'},
+{id:'schule',name:'Schulungsraum',price:7000},{id:'hof',name:'Übungshof',price:5000},
+{id:'lager',name:'Materiallager',price:6000,cap:100,unit:'Lagereinheiten'},
+{id:'kleider',name:'Kleiderkammer',price:4000},
+{id:'as',name:'Atemschutzwerkstatt',price:14000,main:true},{id:'schlauch',name:'Schlauchwerkstatt',price:9000,main:true},
+{id:'werkstatt',name:'Fahrzeugwerkstatt',price:12000,main:true},{id:'wasch',name:'Waschhalle',price:7000,main:true},
+{id:'sozial',name:'Sozialraum',price:3000},{id:'jugend',name:'Jugendraum',price:6000},{id:'funk',name:'Funkraum',price:3500},{id:'buero',name:'Büro',price:3000}];
+export const items=[
+{id:'psa',name:'Persönliche Schutzausrüstung',price:900,kg:8,l:20,cat:'Bekleidung'},
+{id:'b',name:'B-Druckschlauch (20 m)',price:130,kg:10,l:18,cat:'Wasser'},
+{id:'c',name:'C-Druckschlauch (15 m)',price:85,kg:6,l:11,cat:'Wasser'},
+{id:'pa',name:'Atemschutzgerät',price:1250,kg:15,l:30,cat:'Atemschutz'},
+{id:'rohr',name:'Strahlrohr',price:280,kg:3,l:6,cat:'Wasser'},
+{id:'verteiler',name:'Verteiler',price:350,kg:4,l:10,cat:'Wasser'},
+{id:'pumpe',name:'Tragkraftspritze',price:6000,kg:150,l:220,cat:'Wasser'},
+{id:'rettung',name:'Hydraulischer Rettungssatz',price:8500,kg:90,l:150,cat:'TH'},
+{id:'halligan',name:'Halligan-Tool',price:250,kg:5,l:8,cat:'TH'},
+{id:'axt',name:'Feuerwehraxt',price:70,kg:3,l:5,cat:'TH'},
+{id:'trage',name:'Schleifkorbtrage',price:650,kg:13,l:180,cat:'Rettung'},
+{id:'sprung',name:'Sprungretter',price:2900,kg:55,l:200,cat:'Rettung'},
+{id:'kegel',name:'Verkehrsleitkegel',price:30,kg:4,l:12,cat:'Absicherung'},
+{id:'licht',name:'Handscheinwerfer',price:110,kg:2,l:4,cat:'Beleuchtung'},
+{id:'saege',name:'Motorkettensäge',price:550,kg:7,l:25,cat:'TH'},
+{id:'binder',name:'Ölbindemittel (Sack)',price:25,kg:10,l:15,cat:'Verbrauch'},
+{id:'schaum',name:'Schaummittel (Kanister)',price:120,kg:20,l:20,cat:'Verbrauch'}];
+export const vehicles=[
+{id:'hlf',name:'HLF 20',price:85000,seats:9,kg:1800,l:2400,water:2000,drive:'C',default:{b:8,c:8,pa:4,rohr:3,verteiler:1,rettung:1,halligan:1,kegel:4,licht:2}},
+{id:'lf',name:'LF 10',price:58000,seats:9,kg:1400,l:2000,water:1200,drive:'C',default:{b:8,c:6,pa:4,rohr:2,verteiler:1,kegel:4}},
+{id:'tsf',name:'TSF-W',price:32000,seats:6,kg:850,l:1300,water:750,drive:'C',default:{b:5,c:5,pa:2,rohr:2,pumpe:1,kegel:3}},
+{id:'dl',name:'DLA(K) 23/12',price:115000,seats:3,kg:400,l:800,water:0,drive:'C',default:{halligan:1,axt:1,trage:1,sprung:1,kegel:4,licht:2}},
+{id:'tlf',name:'TLF 4000',price:72000,seats:3,kg:900,l:1300,water:4000,drive:'C',default:{b:4,c:4,rohr:2,pa:2}},
+{id:'gwl',name:'GW-L 2',price:45000,seats:6,kg:3000,l:5000,water:0,drive:'C',default:{}},
+{id:'mtw',name:'MTW',price:18000,seats:9,kg:500,l:600,water:0,drive:'B',default:{}},
+{id:'elw',name:'ELW 1',price:28000,seats:4,kg:350,l:500,water:0,drive:'B',default:{licht:2}},
+{id:'anhaenger',name:'Logistikanhänger',price:7000,seats:0,kg:1000,l:1800,water:0,drive:null,default:{},trailer:true},
+{id:'wlf',name:'WLF',price:65000,seats:3,kg:4500,l:5000,water:0,drive:'C',default:{}},
+{id:'ab',name:'Abrollbehälter Logistik',price:12000,seats:0,kg:3000,l:5000,water:0,drive:null,default:{},trailer:true}];
+export const courses=[
+['TM','Truppmann',2,'main',[]],['TF','Truppführer',2,'main',['TM']],['SF','Sprechfunker',2,'main',['TM']],['AGT','Atemschutzgeräteträger',2,'ftz',['TM']],['MA','Maschinist',2,'ftz',['TM']],['TH','Technische Hilfeleistung',2,'both',['TM']],['GF','Gruppenführer',3,'land',['TF','SF']],['ZF','Zugführer',4,'land',['GF']],['VF','Verbandsführer',5,'land',['ZF']],['JW','Jugendfeuerwehrwart',2,'land',['TM']],['AL','Ausbildungslehre',3,'land',['GF']],...['TM','SF','AGT','MA','TH'].map(q=>['A_'+q,'Kreisausbilder '+q,2,'land',['AL',q]]),['VEG','Vegetationsbrandbekämpfung',2,'ftz',['TM']],['EV','Elektrofahrzeugbrand',2,'ftz',['TM']]
+].map(([id,name,days,place,req])=>({id,name,days,place,req}));
+export const incidents=[
+{id:'b1',name:'B1 · Kleinbrand',hint:'Rauchentwicklung im Freien.',detail:'Kleinbrand im Freien. Brandbekämpfung erforderlich.',minutes:30,crew:3,need:{c:2,rohr:1},water:300,quals:['TM']},
+{id:'b2',name:'B2 · Unklare Rauchentwicklung',hint:'Anwohner melden Rauch aus einem Gebäude.',detail:'Brand in einem Nebengebäude.',minutes:65,crew:6,need:{b:4,c:4,pa:2,rohr:2,verteiler:1},water:1000,quals:['AGT','GF']},
+{id:'th1',name:'TH1 · Ölspur',hint:'Polizei fordert Feuerwehr nach.',detail:'Betriebsmittel auf der Fahrbahn.',minutes:35,crew:3,need:{binder:1,kegel:3},quals:['TM'],external:'Polizei'},
+{id:'th2',name:'TH2 · Verkehrsunfall',hint:'Unfall mit unklarer Lage.',detail:'Technische Rettung erforderlich.',minutes:70,crew:6,need:{rettung:1,kegel:4,licht:1},quals:['TH','GF']},
+{id:'rd',name:'TH1 · Tragehilfe',hint:'Rettungsdienst fordert Unterstützung an.',detail:'Patient muss aus dem Gebäude transportiert werden.',minutes:30,crew:3,need:{trage:1},quals:['TM'],external:'Rettungsdienst'},
+{id:'veg',name:'B2 · Vegetationsbrand',hint:'Rauchentwicklung auf einer Freifläche.',detail:'Flächenbrand mit Ausbreitungsgefahr.',minutes:95,crew:6,need:{b:6,c:6,rohr:2},water:1800,quals:['VEG','GF'],unlock:'VEG'},
+{id:'ev',name:'B2 · Elektrofahrzeugbrand',hint:'Fahrzeugbrand gemeldet.',detail:'Elektrofahrzeug betroffen.',minutes:120,crew:6,need:{b:5,c:4,rohr:2,pa:2},water:2000,quals:['EV','AGT'],unlock:'EV'}];
+export const jobs=[['Elektriker',6,14,true],['Anlagenbediener',6,14,false],['Mechaniker',14,22,false],['Verwaltung',7,16,true],['Lagerist',22,6,false],['Selbstständig',8,17,true],['Student',8,14,false],['Rentner',-1,-1,true]];
+export const first=['Thomas','Lisa','Daniel','Julia','Michael','Stefan','Maximilian','Christian','Martin','Anna','Robert','Lukas','Sophie','Laura','Paul','Felix','Marie','Jan','Nina','Tim'];
+export const last=['Berger','Weber','Fischer','Wagner','Richter','Schulz','Neumann','Hoffmann','Wolf','Klein','Becker','Müller','Krüger','Schmidt'];
+export const locs={Hettstedt:[51.645,11.511],Halle:[51.482,11.97],Magdeburg:[52.131,11.633],Berlin:[52.52,13.405],Leipzig:[51.34,12.373],Hamburg:[53.55,9.99],München:[48.137,11.575]};
