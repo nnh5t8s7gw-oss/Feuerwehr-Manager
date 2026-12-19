@@ -36,5 +36,5 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
   precached.forEach(check);
-  for(const path of ['./app.js?v=0.1.1','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.1','./style.css?v=0.1.1'])assert.ok(precached.includes(path),path);
+  for(const path of ['./app.js?v=0.1.2','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.2','./style.css?v=0.1.2'])assert.ok(precached.includes(path),path);
 });
