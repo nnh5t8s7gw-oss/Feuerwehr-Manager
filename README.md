@@ -1,14 +1,14 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.2
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.3
 Eigenständige, deutschsprachige Feuerwehr-Managementsimulation. Konzeptgrundlage: GDD v0.22. Keine Bibliotheken oder Build-Schritte notwendig.
 
 ## Update für das bestehende Repository
-Die Alpha 0.1.2 behebt ausschließlich das bisherige Problem mit beim iPhone-Upload verlorenen Unterordnern und verbessert den Start-/Update-Hinweis. Alle Spielfunktionen und der lokale Spielstand bleiben kompatibel.
+Die Alpha 0.1.3 behebt ausschließlich das bisherige Problem mit beim iPhone-Upload verlorenen Unterordnern und verbessert den Start-/Update-Hinweis. Alle Spielfunktionen und der lokale Spielstand bleiben kompatibel.
 1. ZIP auf dem iPhone in Dateien entpacken.
 2. Bestehendes GitHub-Repository öffnen → Add file → Upload files.
 3. Alle sichtbaren Dateien aus dem entpackten Ordner auswählen und direkt in den Repository-Hauptordner hochladen. Gleichnamige Dateien überschreiben lassen. Keine Unterordner anlegen.
 4. Commit changes bestätigen. Die Pages-Einstellungen bleiben unverändert.
 5. Nach erfolgreicher Bereitstellung das Spiel erneut öffnen. Bei alter Ansicht zuerst neu laden und gegebenenfalls den Tab schließen und erneut öffnen. Nicht den gesamten Website-Speicher löschen, wenn ein Spielstand erhalten bleiben soll.
-Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.2 erkennbar. Alte src/ und icons/-Dateien werden nicht mehr verwendet und brauchen nicht gelöscht zu werden.
+Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.3 erkennbar. Alte src/ und icons/-Dateien werden nicht mehr verwendet und brauchen nicht gelöscht zu werden.
 
 ## Installation mit GitHub Pages
 1. ZIP entpacken. In GitHub ein neues Repository erstellen (z. B. einsatzbereit).
