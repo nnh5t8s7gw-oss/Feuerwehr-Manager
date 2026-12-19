@@ -1,9 +1,18 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.1
 Eigenständige, deutschsprachige Feuerwehr-Managementsimulation. Konzeptgrundlage: GDD v0.22. Keine Bibliotheken oder Build-Schritte notwendig.
+
+## Update für das bestehende Repository
+Die Alpha 0.1.1 behebt ausschließlich das bisherige Problem mit beim iPhone-Upload verlorenen Unterordnern und verbessert den Start-/Update-Hinweis. Alle Spielfunktionen und der lokale Spielstand bleiben kompatibel.
+1. ZIP auf dem iPhone in Dateien entpacken.
+2. Bestehendes GitHub-Repository öffnen → Add file → Upload files.
+3. Alle sichtbaren Dateien aus dem entpackten Ordner auswählen und direkt in den Repository-Hauptordner hochladen. Gleichnamige Dateien überschreiben lassen. Keine Unterordner anlegen.
+4. Commit changes bestätigen. Die Pages-Einstellungen bleiben unverändert.
+5. Nach erfolgreicher Bereitstellung das Spiel erneut öffnen. Bei alter Ansicht zuerst neu laden und gegebenenfalls den Tab schließen und erneut öffnen. Nicht den gesamten Website-Speicher löschen, wenn ein Spielstand erhalten bleiben soll.
+Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.1 erkennbar. Alte src/ und icons/-Dateien werden nicht mehr verwendet und brauchen nicht gelöscht zu werden.
 
 ## Installation mit GitHub Pages
 1. ZIP entpacken. In GitHub ein neues Repository erstellen (z. B. einsatzbereit).
-2. Den **Inhalt** des ZIP-Archivs in den Repository-Hauptordner hochladen, inklusive src/, icons/, tests/ und der versteckten Datei .nojekyll (optional).
+2. Den **Inhalt** des ZIP-Archivs in den Repository-Hauptordner hochladen, Alle Dateien liegen direkt im Hauptverzeichnis, es gibt keine Unterordner. Die versteckte Datei .nojekyll ist optional.
 3. Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save.
 4. Sobald GitHub Pages die HTTPS-Adresse bereitstellt, die Seite öffnen.
 5. iPhone: In Safari öffnen, Teilen → Zum Home-Bildschirm. Auf PC lässt sich die App bei kompatiblen Browsern über das Browsermenü installieren.
@@ -34,8 +43,8 @@ Der Standardspielstand übernimmt die Hauptwehr Hettstedt mit älterem HLF 20, P
 - Lokale Offline-Funktion über Service Worker nach erfolgreichem Erstladen; Karten nicht offline zwischengespeichert.
 
 ## Architektur
-src/data.js: erweiterbare Kataloge.
-src/engine.js: unabhängige Spiellogik, Zeitmodell, Ressourcen und Einsatzsimulation.
-src/app.js: deutschsprachige responsive Oberfläche, Ansicht- und Eingabehandling, Spielstand.
+data.js: erweiterbare Kataloge.
+engine.js: unabhängige Spiellogik, Zeitmodell, Ressourcen und Einsatzsimulation.
+app.js: deutschsprachige responsive Oberfläche, Ansicht- und Eingabehandling, Spielstand.
 style.css: Layout und Design; sw.js und manifest.webmanifest: PWA.
 Tests: `npm test` (Node.js 18+). Kein npm install erforderlich.

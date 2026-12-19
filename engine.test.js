@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import * as E from '../src/engine.js';import {D,H} from '../src/data.js';
+import test from 'node:test';import assert from 'node:assert/strict';import * as E from './engine.js';import {D,H} from './data.js';
 const setup=()=>{let s=E.createGame();s.active=false;s.people.forEach(p=>{p.start=-1;p.home=[...s.pos];p.work=[...s.pos]});return s};
 test('Wachbau und Kapazitäten',()=>{let s=setup(),st=s.stations[0],n=E.capacity(st,'halle');E.addRoom(s,st,'halle',5,4);assert.equal(E.capacity(st,'halle'),n+1);assert.throws(()=>E.addRoom(s,st,'halle',5,4));let ftz=E.newStation(s,'FTZ','ftz',s.pos);assert.throws(()=>E.newStation(s,'FTZ 2','ftz',s.pos));assert.equal(ftz.type,'ftz')});
 test('Materialkauf, Beladung und Gewichtsgrenze',()=>{let s=setup(),st=s.stations[0],v=s.vehicles[0];E.purchase(s,st,'halligan',2);let n=v.load.halligan;E.moveLoad(s,v,'halligan',1);assert.equal(v.load.halligan,n+1);assert.equal(st.stock.halligan,1);assert.throws(()=>E.moveLoad(s,v,'halligan',2))});

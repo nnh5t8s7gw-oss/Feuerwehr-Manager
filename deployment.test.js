@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
+const root=new URL('./',import.meta.url);
+const base=new URL('https://example.github.io/Feuerwehr-Manager/');
+const read=name=>readFileSync(new URL(name,root),'utf8');
+function check(path){
+  const u=new URL(path,base);
+  assert.equal(u.origin,base.origin);
+  assert.ok(u.pathname.startsWith(base.pathname),'Pfad bleibt im Projekt');
+  const name=u.pathname.slice(base.pathname.length)||'index.html';
+  assert.ok(!name.includes('/'),'Keine Unterordner: '+path);
+  assert.ok(statSync(fileURLToPath(new URL(name,root))).isFile(),'Datei existiert: '+path);
+}
+test('Alle HTML-, Manifest- und Modulreferenzen liegen im Hauptverzeichnis',()=>{
+  for(const entry of readdirSync(root,{withFileTypes:true}))assert.ok(entry.isFile());
+  const html=read('index.html');
+  for(const match of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))check(match[1]);
+  const manifest=JSON.parse(read('manifest.webmanifest'));
+  [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(i=>i.src)].forEach(check);
+  for(const name of ['app.js','engine.js','data.js']){
+    for(const match of read(name).matchAll(/from\s+['"](\.\/[^'"]+)['"]/g))check(match[1]);
+  }
+  check('./sw.js');
+});
+test('Service Worker installiert alle flachen Ressourcen einschließlich Versionspfaden',async()=>{
+  const handlers={};let precached=[];let skipped=false;
+  const sandbox={
+    self:{addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:()=>{skipped=true}},
+    Request:class{constructor(url,options){this.url=url;this.options=options}},
+    caches:{open:async()=>({addAll:async requests=>{precached=requests.map(r=>r.url)}})}
+  };
+  vm.runInNewContext(read('sw.js'),sandbox);
+  let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
+  assert.ok(skipped);
+  precached.forEach(check);
+  for(const path of ['./app.js?v=0.1.1','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.1','./style.css?v=0.1.1'])assert.ok(precached.includes(path),path);
+});
