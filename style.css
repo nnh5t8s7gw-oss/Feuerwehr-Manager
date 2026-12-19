@@ -2,3 +2,11 @@
 
 #map{touch-action:none;user-select:none;cursor:grab}#map:active{cursor:grabbing}#tiles,#markers{pointer-events:none}
 #routeLayer{position:absolute;inset:0;pointer-events:none;z-index:1}#markers{z-index:2}.map-controls,.attribution{z-index:4}.moving-vehicle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none}.vehicle-symbol{background:#b72531;border:2px solid white;color:white;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:15px;box-shadow:0 1px 5px #000}.moving-vehicle span{position:absolute;top:27px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;background:#131e2b;color:#e8f4ff;padding:3px 6px;border-radius:4px;border:1px solid #599bdd}.vehicle-art{width:38px;height:38px;object-fit:contain}.trip-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}.trip-row small{display:block;color:#9eafbf}.trip-clock{text-align:right;white-space:nowrap}.trip-clock strong{font-size:20px;color:#8dc2ff;font-variant-numeric:tabular-nums}.map-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#9dc9ff;margin:8px 0}.layout>div>.panel{margin-bottom:16px}
+.map-controls{grid-template-columns:1fr}
+.radio-dispatch{border-color:#ef5350}.radio-dispatch small{color:#ff8583}
+.radio-alarm-unit{border-color:#eac34c}.radio-alarm-unit small{color:#f5d774}
+.radio-status{border-color:#4caf78}.radio-status small{color:#77d6a2}
+.radio-situation{border-color:#519bea}.radio-situation small{color:#88bcf7}
+.radio-support{border-color:#ef963d}.radio-support small{color:#ffb36b}
+.radio-closing{border-color:#a0a9b5}.radio-closing small{color:#bdc7d2}
+.vehicle-type{margin:4px 0 8px;color:#a8b8c8;font-size:13px}

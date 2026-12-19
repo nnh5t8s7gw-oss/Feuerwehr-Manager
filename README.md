@@ -1,14 +1,14 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.4
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.5
 Eigenständige, deutschsprachige Feuerwehr-Managementsimulation. Konzeptgrundlage: GDD v0.22. Keine Bibliotheken oder Build-Schritte notwendig.
 
 ## Update für das bestehende Repository
-Die Alpha 0.1.4 erweitert die funktionierende Alpha 0.1.3. Der lokale Spielstand bleibt kompatibel (unveränderter Speicherschlüssel und Formatversion 1).
+Die Alpha 0.1.5 erweitert die praktisch getestete Alpha 0.1.4. Der lokale Spielstand bleibt kompatibel (unveränderter Speicherschlüssel und Formatversion 1).
 1. ZIP auf dem iPhone in Dateien entpacken.
 2. Bestehendes GitHub-Repository öffnen → Add file → Upload files.
 3. Alle sichtbaren Dateien aus dem entpackten Ordner auswählen und direkt in den Repository-Hauptordner hochladen. Gleichnamige Dateien überschreiben lassen. Keine Unterordner anlegen.
 4. Commit changes bestätigen. Die Pages-Einstellungen bleiben unverändert.
 5. Nach erfolgreicher Bereitstellung das Spiel erneut öffnen. Bei alter Ansicht zuerst neu laden und gegebenenfalls den Tab schließen und erneut öffnen. Nicht den gesamten Website-Speicher löschen, wenn ein Spielstand erhalten bleiben soll.
-Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.4 erkennbar. Alte src/ und icons/-Dateien werden nicht mehr verwendet und brauchen nicht gelöscht zu werden.
+Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.5 erkennbar. Alte src/ und icons/-Dateien werden nicht mehr verwendet und brauchen nicht gelöscht zu werden.
 
 ## Installation mit GitHub Pages
 1. ZIP entpacken. In GitHub ein neues Repository erstellen (z. B. einsatzbereit).
@@ -18,7 +18,16 @@ Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.4 erkennbar. Alte src/ und ico
 5. iPhone: In Safari öffnen, Teilen → Zum Home-Bildschirm. Auf PC lässt sich die App bei kompatiblen Browsern über das Browsermenü installieren.
 Für lokale Tests muss ein HTTP-Server laufen: im Projektordner `python3 -m http.server 8000`, dann http://localhost:8000. Nicht index.html per Doppelklick öffnen: ES-Module und Service Worker benötigen HTTP(S).
 
-## Neuerungen 0.1.4
+## Neuerungen 0.1.5
+- Neue Alarmorte werden nach Einsatzart aus einem örtlichen OSM-Katalog ausgewählt: Straßenabschnitte (Ölspur, Verkehrsunfall, Fahrzeugbrand), adressierte Objekte (Gebäudebrand, Tragehilfe), Freiflächen (Vegetationsbrand, Kleinbrand). Kartendaten werden über die öffentliche Overpass API (https://overpass-api.de/api/interpreter) im Umkreis von 2,8 km geladen. Die Geometrie ausgewählter Straßenabschnitte bestimmt den Einsatzpunkt; bei Gebäuden und Flächen sind die von OSM gelieferten Punkte bzw. Mittelpunkte angenähert. Kartenobjekte und fiktive Koordinaten werden an die öffentlichen Dienste übermittelt. Abfrage wird lokal für 24 Stunden je Spielgebiet gespeichert; Fehler werden frühestens nach zwei Minuten erneut versucht.
+- Straßen ohne eindeutige Hausnummer erhalten Hausnummer 0. Exakte Hausnummern stammen aus Kartendaten. Bei nicht bestätigten Straßen oder außerhalb bebauter Bereiche werden Orts- und ungefähre Richtungs-/Entfernungsbeschreibungen angezeigt. Wenn der Katalog noch lädt oder der passende Objekttyp fehlt, bleiben Einsätze spielbar und erhalten ausdrücklich nur angenäherte Einsatzorte. Alte Einsätze behalten ihre Position. Ein manueller Testalarm wartet bei laufendem Katalogabruf höchstens acht Sekunden. Öffentliche Dienste sind nicht garantiert verfügbar.
+- Funkfarben: Rot = Leitstelle, Gelb = Alarmierung eigener Fahrzeuge, Grün = Status 3/4, Blau = Lage, Orange = Nachforderung, Grau = Abschluss. Während des Personalzulaufs bleibt Status 2 erhalten.
+- Fuhrpark → Fahrzeug verwalten → Funkrufname → Ändern. Der Fahrzeugtyp bleibt unverändert. Funkrufname wird in neuen Funkmeldungen, Karte, AAO, Fahrzeuglisten und Einsatzübersichten angezeigt. Historische Meldungen behalten ihren Wortlaut.
+- Neu bestellte Fahrzeuge werden nach 60 realen Spielminuten geliefert. Bereits laufende Bestellungen behalten ihre ursprünglich gespeicherte Lieferfrist.
+- Kartensteuerung: Wache und Einsatz zentrieren bleiben; Plus/Minus und Richtungspfeile entfernt. Maus-/Touch-Gesten und Mausrad bleiben.
+- Spielstandformat und Speicherschlüssel wie bisher.
+
+## Neuerungen 0.1.4 (weiterhin enthalten)
 - Einsatzkarte direkt unterhalb der Einsatzliste; gemeinsam mit der bisherigen Spielkarte nutzt sie dieselbe Touch-/Maussteuerung.
 - Blaue Anfahrtsroute, grüne Rückfahrt, gestrichelte Luftlinie als Ersatz bei fehlender Straßenroute. Fahrzeugmarkierungen bewegen sich anhand des tatsächlichen Simulationsfortschritts.
 - Sekundengenauer Countdown (MM:SS), Entfernung, Fahrzeugname, Herkunft und Ziel. Bei Personalzulauf umfasst der Countdown die verbleibende Zulauf- und geschätzte/ermittelte Fahrzeit.
@@ -28,15 +37,15 @@ Für lokale Tests muss ein HTTP-Server laufen: im Projektordner `python3 -m http
 - vehicle-graphics.js enthält eine erweiterbare Zuordnung von Fahrzeugtyp zu Grafikdatei und Ausrichtung. Aktuell generische Richtungsmarker; individuelle Grafiken können später ergänzt werden.
 - Weiterhin vorhandene Adressermittlung und Alarmton (Tonfreigabe durch Interaktion, kein Push bei geschlossener App).
 
-## Testprotokoll 0.1.4
-Ausgeführt: npm test, 16/16 erfolgreich. Tests für die bisherige Spiellogik, Spielstand-Kompatibilität, erfolgreiche und fehlgeschlagene OSRM-Antworten (gemockt), einmalige Routenabfrage, Geometrie-Interpolation, Countdown, Einsatzankunft, Funkprotokoll, Dateipfade und Service Worker. Die DOM-Ansichten, Kartenmarker und Pointer-Drag wurden in einer simulierten DOM-Umgebung geprüft.
-Nicht geprüft: tatsächliche Erreichbarkeit/CORS des Routingdienstes und Nominatim, externe Kartenkacheln, echter Browser auf PC/Safari, Touch-Gesten, PWA-Installation auf dem iPhone und Live-Deployment auf GitHub Pages. Die Browserinstallation im Testsystem fehlt. Keine Garantie für reale Fahrtzeiten oder Kartenaktualität. Praktischer Test: Testalarm starten, Fahrzeug alarmieren, auf der Einsatzkarte Route und Countdown prüfen, Karte verschieben und Funkmeldungen bei Eintreffen beobachten. Bei ausbleibender Route muss die gestrichelte Ersatzstrecke erscheinen.
+## Testprotokoll 0.1.5
+Ausgeführt: npm test, 22/22 erfolgreich. Neu: Lieferzeit exakt 60 Minuten, Rufname/Typ/ID/AAO, Kartendaten und einsatzartabhängige Koordinaten, Reverse-Geocoding, Hausnummernregeln, Funkfarben und FMS, Kartensteuerung mit nur Wache. Zusätzlich: Tests für die bisherige Spiellogik, Spielstand-Kompatibilität, erfolgreiche und fehlgeschlagene OSRM-Antworten (gemockt), einmalige Routenabfrage, Geometrie-Interpolation, Countdown, Einsatzankunft, Funkprotokoll, Dateipfade und Service Worker. Die DOM-Ansichten, Kartenmarker und Pointer-Drag wurden in einer simulierten DOM-Umgebung geprüft.
+Nicht geprüft: tatsächliche Erreichbarkeit/CORS von Overpass, Routingdienst und Nominatim, externe Kartenkacheln, echter Browser auf PC/Safari, Touch-Gesten, PWA-Installation auf dem iPhone und Live-Deployment auf GitHub Pages. Die Browserinstallation im Testsystem fehlt. Keine Garantie für reale Fahrtzeiten oder Kartenaktualität. Praktischer Test: Testalarm starten, Fahrzeug alarmieren, auf der Einsatzkarte Route und Countdown prüfen, Karte verschieben und Funkmeldungen bei Eintreffen beobachten. Bei ausbleibender Route muss die gestrichelte Ersatzstrecke erscheinen.
 
 ## Erster Test
 Der Standardspielstand übernimmt die Hauptwehr Hettstedt mit älterem HLF 20, Personal, einigen Räumen und Vorräten. Über Spielstand & Test → Neues Spiel kann der Ort mit Koordinaten und die Startvariante gewählt werden.
 - Feuerwachen: Raum auswählen, auf freien Platz im Gebäudebaukasten klicken.
 - Material & Logistik: Material kaufen und zwischen Wachen transferieren.
-- Fuhrpark: Fahrzeug bestellen (2 Tage); Material aus dem Lager in die eigene Beladung übernehmen. Gewicht und Volumen werden geprüft.
+- Fuhrpark: Fahrzeug bestellen (1 Stunde); Material aus dem Lager in die eigene Beladung übernehmen. Gewicht und Volumen werden geprüft.
 - Personal: Antrag annehmen, ein freier Spind, Kleiderkammer und PSA sind Voraussetzung. Eingliederung: 24 Stunden.
 - Ausbildung: Person wählen, Lehrgang mit passenden Voraussetzungen und Ausbildungsstätte buchen. Kosten und Zeiten laufen automatisch.
 - AAO: Einsatzstichwörter konfigurieren, manuelle oder automatische Alarmierung wählen.
