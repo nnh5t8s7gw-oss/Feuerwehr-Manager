@@ -1,5 +1,5 @@
-import {variantFor} from './vehicle-catalog.js?v=0.1.12';
-import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.12';
+import {variantFor} from './vehicle-catalog.js?v=0.1.12.1';
+import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.12.1';
 const uid=()=>Math.random().toString(36).slice(2,10);
 const now=s=>Date.now()+s.offset;
 const randomDays=(min,max)=> (min+Math.random()*(max-min))*D;

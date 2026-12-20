@@ -1,5 +1,5 @@
-import {atlases} from './vehicle-atlases.js?v=0.1.12';
-import {vehicles} from './data.js?v=0.1.12';
+import {atlases} from './vehicle-atlases.js?v=0.1.12.1';
+import {vehicles} from './data.js?v=0.1.12.1';
 // Independently registered artwork for road-map markers; existing marker style remains unchanged.
 export const vehicleGraphics={};
 export function graphicFor(type){return vehicleGraphics[type]||null}
@@ -22,5 +22,5 @@ export function vehicleSpriteFor(type){return assetByKey[type]||vehicleSprites[t
 export function spriteStyle(type,fill=null){
  const a=vehicleSpriteFor(type);if(!a)return '';
  const {width:W,height:H,src}=a.atlas||VEHICLE_ATLAS;
- return 'background-image:url(./'+src+'?v=0.1.12);background-size:'+(W/a.w*100).toFixed(4)+'% '+(H/a.h*100).toFixed(4)+'%;background-position:'+(a.x/(W-a.w)*100).toFixed(4)+'% '+(a.y/(H-a.h)*100).toFixed(4)+'%;--sprite-ratio:'+(a.w/a.h).toFixed(5)+';--sprite-fill:'+Math.min(fill??a.fill,92/(a.w/a.h))+'%';
+ return 'background-image:url(./'+src+'?v=0.1.12.1);background-size:'+(W/a.w*100).toFixed(4)+'% '+(H/a.h*100).toFixed(4)+'%;background-position:'+(a.x/(W-a.w)*100).toFixed(4)+'% '+(a.y/(H-a.h)*100).toFixed(4)+'%;--sprite-ratio:'+(a.w/a.h).toFixed(5)+';--sprite-fill:'+Math.min(fill??a.fill,92/(a.w/a.h))+'%';
 }

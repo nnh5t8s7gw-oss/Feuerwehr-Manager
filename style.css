@@ -93,7 +93,7 @@ nav button>b{flex-shrink:0}
 .room-card{box-shadow:0 2px 6px #0005}
 button.room-card{text-align:center;font:inherit;width:100%;min-height:0}
 button.room-card:hover{border-color:#e66a75;background:#263142}
-.room-art{position:relative;width:100%;aspect-ratio:1/1;flex:none;background-image:url('./room-art.png?v=0.1.12');background-size:400% 400%;background-repeat:no-repeat;background-color:#37414c;overflow:hidden}
+.room-art{position:relative;width:100%;aspect-ratio:1/1;flex:none;background-image:url('./room-art.png?v=0.1.12.1');background-size:400% 400%;background-repeat:no-repeat;background-color:#37414c;overflow:hidden}
 .room-label{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:46px;padding:6px 4px;flex:1}
 .room-name{font-size:clamp(11px,1.15vw,15px);line-height:1.15;color:var(--text);font-weight:750;word-break:normal;overflow-wrap:normal;hyphens:auto;max-width:100%}
 .room-detail,.garage-status{font-size:10px;line-height:1.3;overflow-wrap:anywhere;max-width:100%;color:#b4c1d0}
@@ -105,7 +105,7 @@ button.room-card:hover{border-color:#e66a75;background:#263142}
 .empty-art{width:100%;aspect-ratio:1/1;display:grid;place-items:center;flex:none;font-size:clamp(23px,3vw,40px);font-weight:600;line-height:1;color:#8196ae}
 .graphical-empty .room-name{color:#adbac9;font-weight:600}
 .room-more{display:flex;justify-content:center;margin-top:12px}
-.vehicle-sprite{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--sprite-fill) * var(--sprite-ratio));height:var(--sprite-fill);background-image:url('./vehicle-art.png?v=0.1.12');background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}
+.vehicle-sprite{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--sprite-fill) * var(--sprite-ratio));height:var(--sprite-fill);background-image:url('./vehicle-art.png?v=0.1.12.1');background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}
 .room-vehicle{top:auto;bottom:8%;transform:translateX(-50%);filter:drop-shadow(0 4px 3px #0009)}
 .vehicle-preview,.vehicle-thumb{position:relative;flex:none;aspect-ratio:1/1;overflow:hidden}
 .vehicle-preview{width:min(120px,32vw);background:#121b2690;border-radius:9px;border:1px solid #4d4149}

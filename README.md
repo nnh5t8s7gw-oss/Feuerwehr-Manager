@@ -248,3 +248,15 @@ Tests: `npm test` (Node.js 18+). Kein npm install erforderlich.
 - Einsatzkatalog unverändert, aber bisherige Fahrzeuganforderungen erkennen weitere Drehleitern, Rüst- und Führungsfahrzeuge an. Neue Anhänger und Abrollbehälter sind kaufbar, beladbar und in Stellplätzen darstellbar. Zugfahrzeug-/Wechsellader-Kopplung sowie neue spezialisierte Einsätze und weitere Ausrüstungs-/Lehrgangstypen folgen später.
 - Lieferzeit bleibt 15 Spielminuten. Preise und technische Werte sind Spielbalancing und vorläufig; keine verbindlichen Marktpreise oder Normdaten.
 - Tests: npm test, 90 automatisierte Prüfungen einschließlich der neuen Fahrzeugmärkte, Grafiken, Migration, Einsatzanforderungen und Startkarte. Ein Live-Test auf iOS/GitHub Pages bleibt ausstehend.
+
+## Hotfix Alpha 0.1.12.1 – flackerfreie Fahrzeugansicht
+
+Die regelmäßige Aktualisierung der Spielansichten ersetzt nicht länger die kompletten Fahrzeug- und Hallengrafiken. Bestehende DOM-Elemente werden weiterverwendet; nur tatsächliche Änderungen an Text, Status, Kartenposition oder Hallenbelegung werden übernommen.
+
+- Stabile Fahrzeugbilder in der Wachenansicht und im Fuhrpark bei automatischen Aktualisierungen.
+- Kartenmarker, Routen und Kartenkacheln werden bei Bewegungen und Zeitänderungen gezielt aktualisiert.
+- Lieferung, Abfahrt und Rückkehr aktualisieren weiterhin die Hallenbelegung.
+- Keine Änderungen an Fahrzeugkatalog, Spielregeln oder Speicherkennung. Die neue Version nutzt einen aktualisierten Service Worker.
+- 94 automatisierte Prüfungen bestanden, darunter vier neue Regressionstests zur gezielten Anzeigeaktualisierung und zum Erhalt der Bildknoten. Sichttest auf einem echten iPhone steht aus.
+
+Wie gewohnt alle Dateien aus dem ZIP im bisherigen GitHub-Pages-Hauptverzeichnis ersetzen/hinzufügen. Vor dem Update eine Spielstandsicherung über Spielstand & Test exportieren. Nach der Bereitstellung Spiel schließen und neu öffnen; die Kopfzeile muss Alpha 0.1.12.1 anzeigen.

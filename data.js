@@ -1,4 +1,4 @@
-import {expandCatalog} from './vehicle-catalog.js?v=0.1.12';
+import {expandCatalog} from './vehicle-catalog.js?v=0.1.12.1';
 export const H=3600000, D=24*H;
 export const VEHICLE_DELIVERY_MS=15*60000;
 export const rooms=[
