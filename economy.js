@@ -1,4 +1,4 @@
-import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.8-r2';
+import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.10';
 const uid=()=>Math.random().toString(36).slice(2,10);
 const now=s=>Date.now()+s.offset;
 const randomDays=(min,max)=> (min+Math.random()*(max-min))*D;
@@ -58,7 +58,7 @@ export function decideGrant(s,m,accept,at=now(s)){
  if(!s.mail.includes(m)||m.kind!=='grant'||m.state!=='open'||m.expires<=at)throw Error('Förderangebot nicht mehr verfügbar.');
  m.state=accept?'accepted':'declined';m.read=true;
 }
-export const coursePrice=(c,internal=false)=>Math.round((({TM:150,TF:250,SF:100,AGT:300,MA:350,TH:300,GF:500,ZF:750,VF:1000,JW:300,AL:500,VEG:500,EV:500})[c.id]||750)*(internal ? 0.5 : 1));
+export const coursePrice=(c,internal=false)=>Math.round((({TM:150,TF:250,SF:100,AGT:300,MA:350,TH:300,GF:500,ZF:750,VF:1000,JW:300,GW:350,AGW:350,AL:500,VEG:500,EV:500})[c.id]||750)*(internal ? 0.5 : 1));
 export const usedPrice=d=>Math.round(d.price*.65);
 export const salePrice=v=>Math.floor(vehicles.find(d=>d.id===v.type).price*.65*v.condition/100);
 export function organizeEvent(s,at=now(s)){

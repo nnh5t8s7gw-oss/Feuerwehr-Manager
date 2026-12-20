@@ -1,4 +1,4 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.8
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.10
 
 ## Aktualisierung über GitHub Pages
 Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repository-Hauptverzeichnis hochladen** (keinen zusätzlichen Ordner anlegen). Gleichnamige Dateien überschreiben. Änderungen committen und auf den Pages-Build warten. Anschließend die Seite neu laden. Falls noch die alte Alpha angezeigt wird, die installierte PWA ganz schließen und erneut öffnen bzw. im Browser neu laden. Den lokalen Speicher **nicht löschen**. Der unveränderte Speicherschlüssel `einsatzbereit-alpha01` und das Format 1 übernehmen vorhandene Spielstände. Zur Sicherheit vorher über Spielstand & Test einen JSON-Export erstellen.
@@ -6,6 +6,73 @@ Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repo
 Der Standardspielstand übernimmt Hettstedt mit älterem HLF 20. Bei einem neuen Spiel können Ort und Startart gewählt werden. Bereits bestehendes Guthaben, Fahrzeuge, Personal, Wachen, AAO und Einsatzberichte bleiben erhalten; die neue Finanzhistorie startet beim vorhandenen Kontostand. Keine rückwirkenden Vergütungen für bereits abgeschlossene Einsätze.
 
 Lokal: `python3 -m http.server 8000`, dann http://localhost:8000. Nicht per Doppelklick auf index.html starten. Karten und Geodienste benötigen Internet.
+
+## Neuerungen 0.1.10 – Dienstgrade und Funktionen
+
+Unter **Personal & Ausbildung** finden sich Personalübersicht, Lehrgänge und Funktionen. Die Personalakte zeigt Dienstgrad, Dienstzeit, nächste mögliche Beförderung, noch erforderliche Lehrgänge, Wartezeit und zugewiesene Funktionen. Ist ein Mitglied vollständig eingekleidet und sind Frist und Ausbildung erfüllt, erscheint genau eine Beförderungsmitteilung im Postfach. Der Spieler entscheidet, wann er die Beförderung ausführt. Kein automatischer Aufstieg und kein Überspringen von Dienstgraden. Die Mindestdauer der nächsten Stufe zählt ab der tatsächlich vorgenommenen Beförderung.
+
+| Dienstgrad | Wartezeit ab letzter Beförderung | Mindestgesamtdauer | Lehrgang |
+|---|---:|---:|---|
+| Feuerwehranwärter | 0 Tage | 0 Tage | – |
+| Feuerwehrmann | 2 Tage | 2 Tage | TM |
+| Oberfeuerwehrmann | 5 Tage | 7 Tage | TM |
+| Hauptfeuerwehrmann | 14 Tage | 21 Tage | TF |
+| Löschmeister | 14 Tage | 35 Tage | GF |
+| Oberlöschmeister | 18 Tage | 53 Tage | GF |
+| Hauptlöschmeister | 30 Tage | 83 Tage | GF |
+| Brandmeister | 30 Tage | 113 Tage | ZF |
+| Oberbrandmeister | 60 Tage | 173 Tage | ZF |
+| Hauptbrandmeister | 60 Tage | 233 Tage | VF |
+
+Neue Aufnahmen beginnen als Feuerwehranwärter. Vorhandenes bzw. zum Spiel- oder Wachenstart erhaltenes erfahrenes Personal erhält einen Startdienstgrad anhand der höchsten Qualifikation und bei TM, GF und ZF zusätzlich der bisherigen Einsatzerfahrung. Die Mindestdienstzeit für diesen Startdienstgrad wird fiktiv angerechnet; die nächste Wartezeit beginnt bei der Initialisierung. Bisherige Qualifikationen, Mitgliedschaft, Spielstände und Einsätze bleiben erhalten.
+
+**Funktionen:** Manuell besetzen, neu besetzen oder abberufen. Nur geeignete Mitglieder sind auswählbar. Leitungsfunktionen und ihre Stellvertretungen sind personell getrennt; für Kreisausbilder sind mehrere Stellen möglich. Funktionen bleiben bis zur Besetzung frei.
+
+| Funktion | Voraussetzung | Spielwirkung |
+|---|---|---|
+| Stadtwehrleiter | ZF | Personalzulauf aller Wachen −5 % |
+| Stellv. Stadtwehrleiter | ZF | Ersatz bei unbesetzter Stadtwehrleitung |
+| Ortswehrleiter | GF | Personalzulauf der eigenen Wache −10 % |
+| Stellv. Ortswehrleiter | GF | Ersatz bei unbesetzter Ortswehrleitung |
+| Gerätewart | GW | Fahrzeugwartung 3 statt 4 Stunden |
+| Atemschutzgerätewart | AGW | Aufbereitung mit Atemschutzmaterial 90 statt 120 Minuten |
+| Jugendfeuerwehrwart | JW | Bei aktiver Jugendfeuerwehr zusätzlicher Bewerber alle 5 statt 7 Tage |
+| Ausbildungsbeauftragter | GF | Interne Lehrgänge eigener Mitglieder −10 % |
+| Kreisausbilder | Ausbilderqualifikation A_* | Vorrang bei passendem internen Lehrgang; Dauer −10 % bei Einsatz als Ausbilder |
+
+Leitungsboni wirken multiplikativ (gemeinsam 14,5 % kürzere Personalzulaufzeit, nicht kürzere Straßenfahrzeit). Stellvertretungen verdoppeln die Leitungsboni nicht. Ausbildungsboni werden nicht addiert; externe Landeslehrgänge behalten ihre Dauer. Der bisherige Preisvorteil für eigene Ausbilder bleibt erhalten. Der Atemschutzgerätewart der Hauptwache kann auch die Aufbereitung anderer Wachen beschleunigen.
+
+Neue Lehrgänge: Gerätewart (2 Tage, TM vorausgesetzt, Hauptwache/FTZ) und Atemschutzgerätewart (2 Tage, AGT vorausgesetzt, FTZ), je 350 €. Die bisherige tägliche Bewerbung bleibt von der Jugendfeuerwehrregelung unberührt. Für alle Fristen gilt die bestehende Spieluhr. Benachrichtigungen werden auch nach Offline-Zeit nachgeholt, ohne Duplikate.
+
+Die Dienstgrade, Wartezeiten, Qualifikationszuordnung und Funktionsboni sind fiktive Regeln für das Spiel, keine Abbildung realer Beförderungsvorschriften.
+
+## Testprotokoll 0.1.10
+
+63/63 automatisierte Tests bestanden. Zusätzlich zu allen bisherigen Tests wurden die vollständige 233-Tage-Laufbahn, Lehrgangsvoraussetzungen, Wartezeiten, Offline-Mitteilungen ohne Duplikate, Übernahme erfahrener Mitglieder, Funktionsbesetzung, Personalzulauf und Wartungs-/Ausbildungsboni geprüft. Bedienung von Personalakte, Postfach und Funktionen wurde in simulierter DOM-Umgebung getestet. Live-Browser, iPhone, Online-Kartendienste und GitHub Pages wurden nicht live getestet.
+
+## Neuerungen 0.1.9
+
+**Dynamische Einsatzsimulation:** Neue Einsätze erhalten bei Alarmierung einen verdeckt gespeicherten Lageverlauf. Die übrigen Informationen und vorhandenen AAO-Zuordnungen werden nicht verändert. Die vier Ausgänge unterscheiden sich in Personal-/Materialbedarf, Dauer und Funkmeldungen. Alle derzeitigen Einsatztypen können Fehlalarme sein.
+
+| Einsatzart | Bestätigt | Geringer | Verschärfung | Fehlalarm/Abbruch |
+|---|---:|---:|---:|---:|
+| Regelfall | 65 % | 15 % | 10 % | 10 % |
+| Rauchmelder | 50 % | 15 % | 10 % | 25 % |
+| BMA | 45 % | 15 % | 10 % | 30 % |
+
+- Bestätigte Lagen: Einsatzzeit 85–115 % der ursprünglichen Zeit; ebenso wie bisher abhängig vom tatsächlichen Kräfte- und Materialbedarf.
+- Geringere Lage: ca. 50–75 % der Grunddauer und verringerter Kräfte-/Materialbedarf; volle Vergütung des ursprünglichen Stichwortes.
+- Verschärfung: 5–10 Minuten nach Eintreffen kann sich die Lage ändern. F01 wird F02, F02 wird F03, TH1 wird TH2, TH2 wird TH3. Das neue Stichwort erscheint in Einsatzliste, Lagebericht und Abschluss. Der Materialbedarf, Kräftebedarf und die Einsatzzeit steigen. Die Vergütung entspricht dem erhöhten Stichwort. F03 und TH3 sind aktuell Eskalationsstufen, keine direkt generierten eigenen Alarmtypen; Großschadenslage weiterhin vorbereitet.
+- Fehlalarm: nach Eintreffen erkennbar, Kontrolle vor Ort 5–15 Minuten. Keine Materialentnahme, keine Verletzungssimulation und keine materialbezogene Nachbereitung. Vergütung: 50 % des ursprünglichen Satzes. Eine zuvor eingeschränkte Fahrzeugbereitschaft bleibt erhalten.
+- Einsatzabbruch: 20 % der Fehlalarmverläufe werden bereits während der Anfahrt von der Leitstelle beendet. Die Fahrzeugroute endet am erreichten Wendepunkt; noch nicht ausgerückte Kräfte werden sofort freigegeben. Rückkehr ohne Materialverbrauch, 50 % Vergütung.
+- **Nachalarmierung** während laufender Einsätze: bei ausreichendem Defizit erhält der Spieler eine sichtbare Nachforderung mit 15 Minuten Reaktionsfrist. Rechtzeitig alarmierte, noch unterwegs befindliche Fahrzeuge erhalten gegebenenfalls einmalig zusätzliche Anfahrtszeit (höchstens 15 Minuten). Falls weiter Bedarf besteht, wird automatisch die Nachbarfeuerwehr simuliert alarmiert; Anfahrt 15 Minuten. Bei ausreichender eigener Nachalarmierung entfällt die externe Hilfe. Die Einsatzzeit wird anhand der Lage und der verfügbaren Mittel neu berechnet. Die Nachbarfeuerwehr bleibt eine nicht steuerbare, abstrakte Unterstützung.
+- Materialverbrauch wird über alle eingesetzten Fahrzeuge verteilt. Erforderliche Mengen werden nicht mehr bei jedem Fahrzeug vollständig abgezogen.
+- Zeitablauf bei geschlossenem Spiel: fällige Statuswechsel, Nachforderungen, Lageänderungen, Rückkehr und Nachbereitung werden in zeitlicher Reihenfolge nachgeholt. Bereits bestehende Einsätze aus älteren Spielständen behalten ihren bisherigen Verlauf und werden nicht nachträglich zu Fehlalarmen.
+- Unter Einsätze & Funkraum → Testalarm kann der zu prüfende Lageverlauf ausgewählt werden (zufällig, bestätigt, geringere Lage, Verschärfung, Fehlalarm oder Abbruch). Reguläre Zufallsalarme sind weiterhin zufällig.
+
+## Testprotokoll 0.1.9
+
+54/54 automatisierte Tests bestanden. Geprüft: alle bisherigen Funktionen, sämtliche aktuellen Einsatzarten mit erzwungenem Fehlalarm, Vergütung, Materialverbrauch, Lageänderung, Nachalarmierung über die Spieloberfläche, externe Unterstützung, Abbruch, Rückkehr, Altspielstand und Offline-Zeitfortschritt. Echte Browser-, iPhone- und GitHub-Pages-Prüfung sowie Online-Kartendienste sind nicht live verifiziert. Alle Wahrscheinlichkeiten, Fristen, Einsatzbedarfe und Vergütungssätze sind fiktive Spielbalance-Werte.
 
 ## Neuerungen 0.1.8 (aktualisiert)
 

@@ -37,3 +37,19 @@ aside{overflow-y:auto}nav{flex-shrink:0;gap:3px}nav button{padding-top:10px;padd
 .personnel-tabs button:hover:not(.active){background:#283344;color:var(--text)}
 .personnel-tabs button:focus-visible{outline:2px solid #6fa8e7;outline-offset:1px}
 @media(max-width:720px){.personnel-tabs{width:100%}.personnel-tabs button{flex:1;min-width:0;padding:10px 8px}}
+
+.mission-status{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.support-alert{border:1px solid #986d3b;border-left:4px solid #ef963d;border-radius:8px;padding:12px 14px;background:#362f28;margin:14px 0}
+.support-alert strong{color:#ffd29b}
+.support-alert p{margin:5px 0 0;color:#ead6bd;font-size:13px}
+
+/* Karriere und Funktionen */
+.career-box{border:1px solid #3c526a;border-radius:10px;padding:14px;background:#1a2938;margin:14px 0}
+.career-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.career-top h3{margin:3px 0 10px}.career-progress{height:8px;overflow:hidden;border-radius:5px;background:#354352}
+.career-progress span{display:block;height:100%;background:#79cba1;border-radius:5px}.career-box p{font-size:13px;margin:9px 0}.career-box .toolbar{margin-top:10px}
+.role-card{padding:14px 0;border-bottom:1px solid var(--border)}.role-card:first-child{padding-top:0}.role-card:last-child{border-bottom:0}
+.role-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.role-title h3{margin:0;font-size:15px;overflow-wrap:anywhere}
+.role-card p{font-size:13px;margin:7px 0}.role-card>.toolbar{margin-top:9px}
+.role-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}.role-person small{display:block;margin-top:3px}
+@media(max-width:720px){.personnel-tabs button{font-size:12px;padding:9px 5px;flex:1;min-width:0}.role-title{align-items:flex-start}.role-person{flex-wrap:wrap}}

@@ -20,7 +20,7 @@ test('Alle HTML-, Manifest- und Modulreferenzen liegen im Hauptverzeichnis',()=>
   for(const match of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))check(match[1]);
   const manifest=JSON.parse(read('manifest.webmanifest'));
   [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(i=>i.src)].forEach(check);
-  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js']){
+  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js']){
     for(const match of read(name).matchAll(/from\s+['"](\.\/[^'"]+)['"]/g))check(match[1]);
   }
   check('./sw.js');
@@ -36,5 +36,5 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
   precached.forEach(check);
-  for(const path of ['./app.js?v=0.1.8-r2','./economy.js?v=0.1.8-r2','./economy.js','./engine.js?v=0.1.8-r2','./routing.js?v=0.1.8-r2','./radio.js?v=0.1.8-r2','./vehicle-graphics.js?v=0.1.8-r2','./locations.js?v=0.1.8-r2','./data.js?v=0.1.8-r2','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.8-r2','./style.css?v=0.1.8-r2'])assert.ok(precached.includes(path),path);
+  for(const path of ['./app.js?v=0.1.10','./economy.js?v=0.1.10','./dynamics.js?v=0.1.10','./personnel.js?v=0.1.10','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.10','./routing.js?v=0.1.10','./radio.js?v=0.1.10','./vehicle-graphics.js?v=0.1.10','./locations.js?v=0.1.10','./data.js?v=0.1.10','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.10','./style.css?v=0.1.10'])assert.ok(precached.includes(path),path);
 });
