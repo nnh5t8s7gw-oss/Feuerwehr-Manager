@@ -1,10 +1,10 @@
-import * as P from './personnel.js?v=0.1.10';
-import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.10';
-import * as F from './economy.js?v=0.1.10';
-import {chooseLocation,canLocate} from './locations.js?v=0.1.10';
-import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.10';
-import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.10';
-import {H,D,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.10';
+import * as P from './personnel.js?v=0.1.10.2';
+import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.10.2';
+import * as F from './economy.js?v=0.1.10.2';
+import {chooseLocation,canLocate} from './locations.js?v=0.1.10.2';
+import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.10.2';
+import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.10.2';
+import {H,D,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.10.2';
 export const id=()=>Math.random().toString(36).slice(2,10);
 export const pick=a=>a[Math.floor(Math.random()*a.length)];
 export const lookup=(a,k)=>a.find(x=>x.id===k);
@@ -55,9 +55,18 @@ export function buildStation(s,name,type,pos){
 export function addApplicant(s,p,at=time(s)){s.applications.push(p);F.syncApplicant(s,p,at);return p;}
 export function reject(s,p){if(!s.applications.includes(p))throw Error('Antrag bereits bearbeitet.');s.applications=s.applications.filter(x=>x.id!==p.id);F.closeApplicant(s,p,'declined');log(s,p.name+' abgelehnt.');}
 
-export function startupAlarm(s,session,wallNow=Date.now()){if(session.done||wallNow<session.due||!s.active)return null;session.done=true;const c=createCall(s);s.nextCall=time(s)+(1+Math.random()*5)*H;return c}
+const START_ALARM_DELAY=30000;
+export function createStartupSession(s,wallNow=Date.now()){
+ return {due:s.active?wallNow+START_ALARM_DELAY:null,done:false};
+}
+export function setAlarmActive(s,session,active,wallNow=Date.now()){
+ s.active=!!active;
+ if(!session.done)session.due=s.active?wallNow+START_ALARM_DELAY:null;
+ if(s.active)s.nextCall=wallNow+s.offset+20*60000;
+}
+export function startupAlarm(s,session,wallNow=Date.now()){if(session.done||!s.active||!Number.isFinite(session.due)||wallNow<session.due)return null;session.done=true;const c=createCall(s);s.nextCall=time(s)+(1+Math.random()*5)*H;return c}
 export function createGame(city='Hettstedt',pos=locs.Hettstedt,mode='takeover'){
- let s={version:1,city,pos:[...pos],zoom:13,offset:0,money:F.START_CAPITAL[mode]??F.START_CAPITAL.takeover,active:true,stations:[],people:[],vehicles:[],applications:[],training:[],calls:[],aao:{},alarmMode:'manual',crewMode:'auto',log:[],nextCall:Date.now()+20*60000,nextApplicant:Date.now()+D,applicantDaily:true,lastTick:Date.now(),external:true};
+ let s={version:1,city,pos:[...pos],zoom:13,offset:0,money:F.START_CAPITAL[mode]??F.START_CAPITAL.takeover,active:false,stations:[],people:[],vehicles:[],applications:[],training:[],calls:[],aao:{},alarmMode:'manual',crewMode:'auto',log:[],nextCall:Date.now()+20*60000,nextApplicant:Date.now()+D,applicantDaily:true,lastTick:Date.now(),external:true};
  let st=newStation(s,'Hauptwehr '+city,'main',pos);
  if(mode==='takeover'){st.rooms=['halle','halle','spind','spind','schule','hof','lager','kleider','buero','funk','werkstatt','schlauch','as'].map((type,i)=>({id:id(),type,x:i%5,y:Math.floor(i/5)}));st.stock={psa:8,b:12,c:10,pa:4,rohr:3,kegel:8,binder:5,trage:1};for(let i=0;i<15;i++){let p=person(st,true,i);if(i<9){p.home=[st.pos[0]+(Math.random()-.5)*.008,st.pos[1]+(Math.random()-.5)*.008];p.work=[...p.home];p.release=true;}s.people.push(p);}let v=makeVehicle(st,'hlf',true);v.condition=68;s.vehicles.push(v);s.aao.b1=[v.id];s.aao.b2=[v.id];}else{equipStation(s,st);s.applications.push(person(st,false,0),person(st,true,1),person(st,true,3));}
  F.initEconomy(s);P.initPersonnel(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;

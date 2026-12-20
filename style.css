@@ -53,3 +53,24 @@ aside{overflow-y:auto}nav{flex-shrink:0;gap:3px}nav button{padding-top:10px;padd
 .role-card p{font-size:13px;margin:7px 0}.role-card>.toolbar{margin-top:9px}
 .role-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}.role-person small{display:block;margin-top:3px}
 @media(max-width:720px){.personnel-tabs button{font-size:12px;padding:9px 5px;flex:1;min-width:0}.role-title{align-items:flex-start}.role-person{flex-wrap:wrap}}
+
+/* Alpha 0.1.10.1: keep all map overlays inside their own stacking context.
+   The sidebar and header remain above the map, regardless of DOM order. */
+#map{isolation:isolate;z-index:0}
+aside{z-index:10}
+header{z-index:11}
+nav button>span{flex:0 0 22px}
+nav button>b{flex-shrink:0}
+@media(max-width:850px){
+ header{gap:8px;padding:8px 12px}
+ .menu{flex:0 0 40px;padding:6px}
+ .brand{flex:1 1 0;min-width:0;gap:8px;white-space:normal}
+ .brand img{flex:none}
+ .brand>div{min-width:0}
+ .brand strong{display:block;font-size:clamp(10px,2.7vw,12px);letter-spacing:.45px;line-height:1.2;overflow-wrap:anywhere}
+ .brand small{font-size:clamp(8px,2vw,9px);letter-spacing:.6px;line-height:1.25;overflow-wrap:anywhere}
+ .header-right{flex:0 0 auto;margin-left:0;gap:0}
+ .header-right .pill{min-width:0;font-size:11px;padding:7px 8px}
+ aside{width:min(230px,calc(100vw - 28px));visibility:hidden;transition:transform .2s,visibility 0s linear .2s}
+ aside.open{visibility:visible;transition:transform .2s}
+}

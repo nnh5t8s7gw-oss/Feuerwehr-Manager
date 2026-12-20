@@ -1,6 +1,6 @@
 {
   "name": "einsatzbereit-alpha",
-  "version": "0.1.10",
+  "version": "0.1.10-hotfix.2",
   "private": true,
   "type": "module",
   "scripts": {

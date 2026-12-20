@@ -1,4 +1,4 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.10
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.10.2
 
 ## Aktualisierung über GitHub Pages
 Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repository-Hauptverzeichnis hochladen** (keinen zusätzlichen Ordner anlegen). Gleichnamige Dateien überschreiben. Änderungen committen und auf den Pages-Build warten. Anschließend die Seite neu laden. Falls noch die alte Alpha angezeigt wird, die installierte PWA ganz schließen und erneut öffnen bzw. im Browser neu laden. Den lokalen Speicher **nicht löschen**. Der unveränderte Speicherschlüssel `einsatzbereit-alpha01` und das Format 1 übernehmen vorhandene Spielstände. Zur Sicherheit vorher über Spielstand & Test einen JSON-Export erstellen.
@@ -6,6 +6,20 @@ Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repo
 Der Standardspielstand übernimmt Hettstedt mit älterem HLF 20. Bei einem neuen Spiel können Ort und Startart gewählt werden. Bereits bestehendes Guthaben, Fahrzeuge, Personal, Wachen, AAO und Einsatzberichte bleiben erhalten; die neue Finanzhistorie startet beim vorhandenen Kontostand. Keine rückwirkenden Vergütungen für bereits abgeschlossene Einsätze.
 
 Lokal: `python3 -m http.server 8000`, dann http://localhost:8000. Nicht per Doppelklick auf index.html starten. Karten und Geodienste benötigen Internet.
+
+## Hotfix 0.1.10.2 – Ruhiger Spielstart
+
+- Sowohl Übernahme als auch Neugründung sowie das erstmalige Öffnen ohne Spielstand beginnen mit pausiertem Alarmbetrieb. Keine automatischen Einsätze während der Einrichtung.
+- Oben rechts auf „Pausiert“ tippen, wenn die Einrichtung abgeschlossen ist. Der einmalige automatische Startalarm wird erst 30 reale Sekunden nach der Aktivierung fällig. Erneutes Pausieren vor Ablauf unterbricht diese Frist; erneute Aktivierung startet die 30 Sekunden neu. Danach normaler Einsatzrhythmus.
+- Laden und Importieren vorhandener Spielstände behalten deren gespeicherten Alarmbetrieb bei. Eine normale Alarmbetriebspause betrifft nur automatische neue Einsätze; Spielzeit, Lieferungen, Lehrgänge, Finanzen und Bewerbungen laufen weiter. Manuelle Testalarme bleiben möglich.
+- Die Korrekturen der mobilen Darstellung aus 0.1.10.1 bleiben enthalten. 69/69 automatisierte Tests bestanden, einschließlich Neustart, Aktivierung, Pause, Altspielständen und UI. Kein praktischer iPhone-Test.
+
+## Hotfix 0.1.10.1 – Mobile Darstellung
+
+- Die Karte erhält einen eigenen Stapelkontext. Wachen-Schaltfläche, Kartenbeschriftungen, Marker und Attribution können dadurch nicht mehr über dem geöffneten Seitenmenü liegen.
+- Die Kopfzeile passt sich an schmale Smartphone-Bildschirme an; Titel, Menü und Alarmbetrieb-Schaltfläche bleiben nebeneinander verfügbar.
+- Unveränderte Spiellogik und Spielstandsstruktur; keine neue Partie erforderlich. Aktualisierte Ressourcen- und Cache-Version.
+- 65/65 automatisierte Funktionstests einschließlich CSS-/Cache-Regressionsprüfungen bestanden. Kein Live-Test auf einem iPhone; eine lokale Browser-Binärdatei ist nicht verfügbar.
 
 ## Neuerungen 0.1.10 – Dienstgrade und Funktionen
 
