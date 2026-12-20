@@ -1,5 +1,5 @@
-import {incidents} from './data.js?v=0.1.12.1';
-import {km} from './routing.js?v=0.1.12.1';
+import {incidents} from './data.js?v=0.1.12.2';
+import {km} from './routing.js?v=0.1.12.2';
 export const locationKind=id=>incidents.find(d=>d.id===id)?.kind||(['th1','th2','ev','pkw','container'].includes(id)?'road':['b2','rd','rauchmelder','bma'].includes(id)?'building':['veg','flaeche'].includes(id)?'field':'open');
 const roadClasses='motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service';
 export function catalogQuery(pos){const a='(around:2800,'+pos[0]+','+pos[1]+')';return '[out:json][timeout:18];(way["highway"~"^('+roadClasses+')$"]["name"]'+a+';way["highway"~"^('+roadClasses+')$"]["ref"]'+a+';);out geom 180;(nwr["addr:street"]["addr:housenumber"]'+a+';);out center 160;(way["landuse"~"^(farmland|meadow|forest|grass|orchard)$"]'+a+';way["natural"~"^(wood|scrub|grassland)$"]'+a+';);out center 80;'}

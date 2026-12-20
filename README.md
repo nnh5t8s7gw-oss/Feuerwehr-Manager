@@ -260,3 +260,15 @@ Die regelmäßige Aktualisierung der Spielansichten ersetzt nicht länger die ko
 - 94 automatisierte Prüfungen bestanden, darunter vier neue Regressionstests zur gezielten Anzeigeaktualisierung und zum Erhalt der Bildknoten. Sichttest auf einem echten iPhone steht aus.
 
 Wie gewohnt alle Dateien aus dem ZIP im bisherigen GitHub-Pages-Hauptverzeichnis ersetzen/hinzufügen. Vor dem Update eine Spielstandsicherung über Spielstand & Test exportieren. Nach der Bereitstellung Spiel schließen und neu öffnen; die Kopfzeile muss Alpha 0.1.12.1 anzeigen.
+
+## Hotfix Alpha 0.1.12.2 – Feuerwehrtechnische Zentrale
+
+- Die FTZ ist eine eigene Einrichtung für Ausbildung und Logistik und wird nicht als Ortsfeuerwehr oder als zusätzliche Einsatzwache gezählt. Der Neubau kostet weiterhin 500 €. Gebäudetyp und Standardbezeichnung stimmen überein; benutzerdefinierte FTZ-Namen werden als solche gekennzeichnet.
+- Grundausstattung: Schulungsraum, Büro und Großlager. Erweiterbar um Übungshof, Materiallager, Kleiderkammer (Ausrüstung), Atemschutz-, Schlauch- und Fahrzeugwerkstatt, Waschhalle und Gerätehalle (Anhänger/Abrollbehälter). Umkleide, Sozialraum, Jugend- und Funkraum sind nicht mehr baubar.
+- Kein eigenes Einsatzpersonal, keine Jugendfeuerwehr und keine Standort-Ausbildungsdienste. Die FTZ ist kein Ziel für Aufnahmeanträge, und ihr Gerätebestand ist kein eigener Einsatzfuhrpark.
+- In der Einrichtungsansicht werden die vorgesehenen Lehrgänge, laufende Kurse und der Zugang zu Material/Logistik sichtbar. Personen können aus allen Feuerwachen Lehrgänge besuchen. Ausbildungsorte und die bisherigen Lehrgangsdauern bleiben unverändert. Neu gebuchte Lehrgänge behalten den tatsächlichen Ausbildungsort auch bei späterem FTZ-Bau.
+- Die zentralen Atemschutz- und Schlauchwerkstätten können auch in der FTZ betrieben werden; die Werkstattlogik bleibt vereinfacht.
+- Ältere Spielstände: fehlerhafte Standardbezeichnung wird korrigiert, unpassende Räume werden entfernt und zum vollen bisherigen Katalogpreis erstattet, Jugend-/Dienstfunktionen werden deaktiviert. Standort, Einrichtung-ID, übrige Räume, Material und Feuerwachen bleiben erhalten. Individuelle Namen bleiben erhalten, außer wenn sie mit „Ortsfeuerwehr“ beginnen. Keine Änderung der Speicherkennung.
+- 98 automatisierte Prüfungen einschließlich vier FTZ-Regressionstests. Live-Test auf einem iPhone/GitHub Pages ausstehend.
+
+ZIP wie gewohnt im bisherigen GitHub-Pages-Hauptverzeichnis entpacken und alle Dateien ersetzen/hinzufügen. Zuvor den Spielstand exportieren. Nach Bereitstellung Spiel schließen und neu öffnen; Kopfzeile Alpha 0.1.12.2 prüfen.

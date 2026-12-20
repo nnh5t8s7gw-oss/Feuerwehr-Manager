@@ -1,11 +1,11 @@
-import {variantFor} from './vehicle-catalog.js?v=0.1.12.1';
-import * as P from './personnel.js?v=0.1.12.1';
-import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.12.1';
-import * as F from './economy.js?v=0.1.12.1';
-import {chooseLocation,canLocate} from './locations.js?v=0.1.12.1';
-import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.12.1';
-import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.12.1';
-import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.12.1';
+import {variantFor} from './vehicle-catalog.js?v=0.1.12.2';
+import * as P from './personnel.js?v=0.1.12.2';
+import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.12.2';
+import * as F from './economy.js?v=0.1.12.2';
+import {chooseLocation,canLocate} from './locations.js?v=0.1.12.2';
+import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.12.2';
+import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.12.2';
+import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.12.2';
 export const id=()=>Math.random().toString(36).slice(2,10);
 export const pick=a=>a[Math.floor(Math.random()*a.length)];
 export const lookup=(a,k)=>a.find(x=>x.id===k);
@@ -42,8 +42,16 @@ export function person(st,qualified=false,i=0){
  let j=pick(jobs), q=qualified?['TM','SF',...(i%3===0?['TF','GF']:[]),...(i%3===1?['MA']:[]),...(i%2===0?['AGT']:[]),...(i%5===0?['TH']:[])]:[];
  return {id:id(),name:pick(first)+' '+pick(last),age:20+Math.floor(Math.random()*40),job:j[0],start:j[1],end:j[2],release:j[3],license:i%3===1?'C':'B',q,station:st.id,home:[st.pos[0]+(Math.random()-.5)*.025,st.pos[1]+(Math.random()-.5)*.025],work:[st.pos[0]+(Math.random()-.5)*.12,st.pos[1]+(Math.random()-.5)*.12],experience:qualified?Math.floor(Math.random()*50):0,until:0,injured:0,vacation:0,busy:null,joined:Date.now(),bio:'Möchte sich ehrenamtlich engagieren. '+(qualified?'Bringt praktische Feuerwehrerfahrung mit.':'Interessiert sich für die Arbeit der Feuerwehr.')};
 }
-export function newStation(s,name,type,pos){if((type==='ftz'||type==='main')&&s.stations.some(x=>x.type===type))throw Error('Dieser Gebäudetyp ist bereits vorhanden.');let st={id:id(),name,type,pos:[...pos],rooms:[],stock:{},dirty:{},youth:false,nextYouth:0};s.stations.push(st);return st}
-export function renameStation(s,st,name){name=String(name??'').trim();if(!name||name.length>80)throw Error('Bitte einen Wachennamen mit 1–80 Zeichen eingeben.');if(!s.stations.includes(st))throw Error('Wache nicht gefunden.');st.name=name;return st}
+export const STATION_NAMES={local:'Ortsfeuerwehr',main:'Hauptwehr',ftz:'Feuerwehrtechnische Zentrale'};
+export const defaultStationName=type=>STATION_NAMES[type]||'Einrichtung';
+export const fireStations=s=>s.stations.filter(st=>st.type!=='ftz');
+export const facilityLabel=st=>st.type==='ftz'&&!/\bFTZ\b|Feuerwehrtechnische Zentrale/i.test(st.name)?st.name+' (FTZ)':st.name;
+export const ftzRoomTypes=new Set(['schule','hof','lager','lagerGross','buero','kleider','as','schlauch','werkstatt','wasch','halle']);
+export function roomAllowed(st,type){const r=lookup(rooms,type);return !!r&&(st.type==='ftz'?ftzRoomTypes.has(type):!r.main||st.type!=='local');}
+export function roomName(st,type){return st.type==='ftz'&&type==='halle'?'Gerätehalle':lookup(rooms,type)?.name||type;}
+const normalizedName=(type,name)=>type==='ftz'&&/^Ortsfeuerwehr(?:$|\s)/i.test(name)?name.replace(/^Ortsfeuerwehr/i,STATION_NAMES.ftz):name;
+export function newStation(s,name,type,pos){if((type==='ftz'||type==='main')&&s.stations.some(x=>x.type===type))throw Error('Dieser Gebäudetyp ist bereits vorhanden.');let st={id:id(),name:normalizedName(type,name),type,pos:[...pos],rooms:[],stock:{},dirty:{},youth:false,nextYouth:0};s.stations.push(st);return st}
+export function renameStation(s,st,name){name=String(name??'').trim();if(!name||name.length>80)throw Error('Bitte einen Wachennamen mit 1–80 Zeichen eingeben.');if(!s.stations.includes(st))throw Error('Wache nicht gefunden.');st.name=normalizedName(st.type,name);return st}
 export function migrateGame(s){
  let fresh=!s.finance; F.initEconomy(s);for(let c of s.calls){if(c.readCount==null)markRead(c);if(fresh&&c.phase==='done'&&c.report)c.report.reward??=0;if(!c.scene&&c.phase==='alarm')c.scene=chooseScene(c.type,c.kind);if(!c.plan&&c.phase!=='done'){c.plan=legacyPlan();if(c.phase==='working'){c.actual='confirmed';c.workBaseAt=c.workBaseAt||c.at;if(c.nextSupport){c.supportState='enroute';c.supportAt=c.nextSupport;c.nextSupport=0;}}}}
  if(fresh){for(let v of s.vehicles){if(v.status==='post')restore(s,v);if(v.status==='cleaning')v.until=Math.min(v.until,time(s)+5*60000);}F.mail(s,'info','Update Alpha 0.1.7','Das bestehende Guthaben bleibt erhalten. Ab jetzt werden Buchungen erfasst; tägliche Zuschüsse und Kosten beginnen nach 24 Stunden.');}
@@ -54,6 +62,19 @@ export function migrateGame(s){
   s.nextApplicant=Math.min(Number.isFinite(s.nextApplicant)?s.nextApplicant:Infinity,anchor+D,at+D);
   s.applicantDaily=true;
  }
+ // The FTZ is a separate facility; remove incompatible rooms from earlier saves.
+ for(const st of s.stations.filter(st=>st.type==='ftz')){
+  const name=normalizedName(st.type,st.name),removed=st.rooms.filter(r=>!roomAllowed(st,r.type));
+  const changed=name!==st.name||removed.length||st.youth||st.nextYouth||st.lastDrill;
+  st.name=name;st.youth=false;st.nextYouth=0;delete st.lastDrill;
+  if(removed.length){
+   st.rooms=st.rooms.filter(r=>roomAllowed(st,r.type));
+   const refund=removed.reduce((n,r)=>n+(lookup(rooms,r.type)?.price||0),0);
+   F.book(s,refund,'Gebäude',st.name+' · Rückerstattung unpassender Räume');
+  }
+  if(changed)F.mail(s,'info','FTZ korrigiert',st.name+' wird als Ausbildungs- und Logistikeinrichtung geführt.'+(removed.length?' Nicht benötigte Räume wurden entfernt und ihre Baukosten erstattet.':''));
+ }
+ for(const t of s.training)if(!Object.hasOwn(t,'facility'))t.facility=courseFacility(s,lookup(courses,t.k))?.id||null;
  P.initPersonnel(s);
  // Older saves have already entered normal play. No extra start alarm on each reload.
  s.initialAlarmPending??=false;
@@ -68,7 +89,7 @@ export function equipStation(s,st){
 }
 export function buildStation(s,name,type,pos){
  if(!Object.hasOwn(F.STATION_PRICES,type))throw Error('Unbekannter Gebäudetyp.');
- name=String(name).trim();if(!name||name.length>80)throw Error('Bitte einen Wachennamen mit 1–80 Zeichen eingeben.');
+ name=normalizedName(type,String(name??'').trim()||defaultStationName(type));if(!name||name.length>80)throw Error('Bitte einen Wachennamen mit 1–80 Zeichen eingeben.');
  if((type==='ftz'||type==='main')&&s.stations.some(x=>x.type===type))throw Error('Dieser Gebäudetyp ist bereits vorhanden.');
  F.purchaseCost(s,F.STATION_PRICES[type],'Gebäude',name+' errichtet',type==='ftz'?null:'station');
  let st=newStation(s,name,type,pos);
@@ -97,7 +118,17 @@ export function createGame(city='Hettstedt',pos=locs.Hettstedt,mode='takeover'){
  }else{equipStation(s,st);s.applications.push(person(st,false,0),person(st,true,1),person(st,true,3));}
  F.initEconomy(s);P.initPersonnel(s);syncGarageSlots(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;
 }
-export function addRoom(s,st,type,x,y){let r=lookup(rooms,type);if(!r||r.main&&st.type==='local')throw Error('Hier nicht verfügbar.');if(st.rooms.some(r=>r.x===x&&r.y===y))throw Error('Feld bereits belegt.');F.purchaseCost(s,r.price,'Gebäude',st.name+' · '+r.name,'room');st.rooms.push({id:id(),type,x,y});if(type==='halle')syncGarageSlots(s);}
+export function addRoom(s,st,type,x,y){let r=lookup(rooms,type);if(!roomAllowed(st,type))throw Error('Dieser Raum ist für die Einrichtung nicht verfügbar.');if(st.rooms.some(r=>r.x===x&&r.y===y))throw Error('Feld bereits belegt.');F.purchaseCost(s,r.price,'Gebäude',st.name+' · '+roomName(st,type),'room');st.rooms.push({id:id(),type,x,y});if(type==='halle')syncGarageSlots(s);}
+export function toggleYouth(s,st){
+ if(st.type==='ftz')throw Error('Die FTZ hat keine eigene Jugendfeuerwehr.');
+ if(!st.youth&&(!st.rooms.some(r=>r.type==='jugend')||!members(s,st.id).some(p=>p.q.includes('JW'))))throw Error('Jugendraum und Jugendfeuerwehrwart erforderlich.');
+ st.youth=!st.youth;st.nextYouth=st.youth?time(s)+P.youthInterval(s,st.id):0;
+}
+export function startDrill(s,st){
+ if(st.type==='ftz')throw Error('An der FTZ werden Lehrgänge statt Standortdiensten durchgeführt.');
+ if(!st.rooms.some(r=>r.type==='schule')||!members(s,st.id).some(p=>p.q.includes('GF')&&available(s,p)))throw Error('Schulungsraum und verfügbarer Gruppenführer erforderlich.');
+ st.lastDrill=time(s);log(s,'Ausbildungsdienst '+st.name+' dokumentiert.');
+}
 export function makeVehicle(st,type,loaded=false,variant='standard'){let d=lookup(vehicles,type),model=variantFor(d,variant);return {id:id(),type,variant:model.id,chassis:model.chassis,source:'new',boughtPrice:d.price,station:st.id,name:d.name,load:loaded?{...d.default}:{},status:'ready',until:0,condition:100,min:Math.min(d.seats, d.seats>=6?6:d.seats),wait:5,requireAGT:false,crew:[],call:null,dirty:{},water:d.water}}
 export function renameVehicle(s,v,name){name=String(name??'').trim();if(!name||name.length>80)throw Error('Bitte einen Funkrufnamen mit 1–80 Zeichen eingeben.');if(!s.vehicles.includes(v))throw Error('Fahrzeug nicht gefunden.');v.name=name;return v;}
 // Offers are stored in the save, so refreshing the browser cannot reroll prices or condition.
@@ -136,6 +167,12 @@ export function purchase(s,st,k,n){if(!Number.isInteger(n)||n<1)throw Error('Ung
 export function moveLoad(s,v,k,delta){let st=station(s,v.station),d=vdef(v),it=lookup(items,k);if(!['ready','limited'].includes(v.status))throw Error('Fahrzeug derzeit nicht verfügbar.');if(delta>0&&(st.stock[k]||0)<delta)throw Error('Nicht genug Material im Lager.');if((v.load[k]||0)+delta<0)throw Error('Nicht auf dem Fahrzeug.');let next={...v.load,[k]:(v.load[k]||0)+delta};let w=Object.entries(next).reduce((a,[k,n])=>a+lookup(items,k).kg*n,0),l=Object.entries(next).reduce((a,[k,n])=>a+lookup(items,k).l*n,0);if(w>d.kg||l>d.l)throw Error('Beladungsgrenze überschritten.');if(delta<0&&sum(st.stock)-delta>capacity(st,'lager'))throw Error('Lager voll.');v.load=next;st.stock[k]=(st.stock[k]||0)-delta;if(delta>0&&v.pending?.[k]){v.pending[k]=Math.max(0,v.pending[k]-delta);}}
 export function accept(s,p,st){if(!s.applications.includes(p))throw Error('Antrag bereits bearbeitet.');if(st.type==='ftz')throw Error('Mitglieder einer Feuerwache zuweisen.');if(members(s,st.id).length>=capacity(st,'spind'))throw Error('Kein freier Spind.');if(!st.rooms.some(r=>r.type==='kleider')||(st.stock.psa||0)<1)throw Error('Kleiderkammer und 1 PSA im Lager erforderlich.');st.stock.psa--;p.station=st.id;p.until=time(s)+D;p.joined=time(s);P.initMember(p,p.joined,false);s.people.push(p);s.applications=s.applications.filter(x=>x.id!==p.id);F.closeApplicant(s,p,'approved');log(s,p.name+' aufgenommen – 24 Stunden Eingliederung.')}
 export function available(s,p,at=time(s)){if(p.until>at||p.injured>at||p.vacation>at||p.busy)return false;let d=new Date(at),h=d.getHours()+d.getMinutes()/60;let working=d.getDay()%6!==0&&p.start>=0&&(p.start<p.end?h>=p.start&&h<p.end:h>=p.start||h<p.end);return !working||p.release&&distance(p.work,station(s,p.station).pos)<6}
+export function courseFacility(s,c){
+ if(!c||c.place==='land')return null;
+ const main=s.stations.find(x=>x.type==='main'),ftz=s.stations.find(x=>x.type==='ftz');
+ return c.place==='ftz'?ftz:c.place==='both'?(ftz||main):main;
+}
+export function trainingAt(s,st){return s.training.filter(t=>(Object.hasOwn(t,'facility')?t.facility:courseFacility(s,lookup(courses,t.k))?.id)===st.id);}
 export function trainingQuote(s,p,k){
  const c=lookup(courses,k);if(!c)throw Error('Lehrgang nicht gefunden.');
  const instructor=c.place==='land'?null:s.people.filter(x=>x.q.includes('A_'+(k==='TF'?'TM':k))&&x.id!==p.id&&available(s,x)).sort((a,b)=>Number(P.isAppointedTrainer(s,b))-Number(P.isAppointedTrainer(s,a)))[0]||null;
@@ -143,16 +180,16 @@ export function trainingQuote(s,p,k){
 }
 export function train(s,p,k){
  let c=lookup(courses,k);if(!c)throw Error('Lehrgang nicht gefunden.');if(p.busy||p.until>time(s)||p.injured>time(s)||p.vacation>time(s))throw Error('Mitglied nicht verfügbar.');if(p.q.includes(k)||!c.req.every(q=>p.q.includes(q)))throw Error('Voraussetzungen nicht erfüllt.');
- let main=s.stations.find(x=>x.type==='main'),ftz=s.stations.find(x=>x.type==='ftz');let facility=c.place==='ftz'?ftz:c.place==='both'?(ftz||main):main;if(c.place!=='land'&&(!facility||!facility.rooms.some(r=>r.type==='schule')))throw Error('Passende Ausbildungsstätte mit Schulungsraum erforderlich.');
+ let facility=courseFacility(s,c);if(c.place!=='land'&&(!facility||!facility.rooms.some(r=>r.type==='schule')))throw Error('Passende Ausbildungsstätte mit Schulungsraum erforderlich.');
  const quote=trainingQuote(s,p,k),instructor=quote.instructor;cost(s,quote.price,'Ausbildung',p.name+' · '+c.name);
- let tr={id:id(),p:p.id,k,end:time(s)+quote.duration,instructor:instructor?.id||null};p.busy=tr.id;if(instructor)instructor.busy=tr.id;s.training.push(tr);log(s,p.name+' beginnt '+c.name);
+ let tr={id:id(),p:p.id,k,end:time(s)+quote.duration,instructor:instructor?.id||null,facility:facility?.id||null};p.busy=tr.id;if(instructor)instructor.busy=tr.id;s.training.push(tr);log(s,p.name+' beginnt '+c.name);
 }
 export function createCall(s,k,options={}){let eligible=incidents.filter(i=>!i.unlock||s.people.some(p=>p.q.includes(i.unlock)));let d=k?lookup(eligible,k):pick(eligible.filter(i=>canLocate(s,i.id)));if(!d)throw Error('Einsatz noch nicht freigeschaltet.');let call={id:id(),type:d.id,at:options.at??time(s),...chooseLocation(s,d.id),scene:null,phase:'alarm',readCount:0,info:false,revealed:false,vehicles:[],end:0,report:null,external:d.external?[d.external]:[],nextSupport:0};call.plan=makePlan(d.id,options);call.scene=chooseScene(d.id,call.kind);s.calls.unshift(call);log(s,'Alarm: '+d.name);if(s.alarmMode==='auto'){for(let vid of s.aao[d.id]||[]){try{dispatch(s,call,s.vehicles.find(v=>v.id===vid),null,call.at)}catch{}}}return call}
 // The same non-mutating crew selection is used by dispatch and automatic capacity checks.
 export function planCrew(s,v,at=time(s),chosen=null,excluded=new Set()){
  if(!v||!['ready','limited'].includes(v.status)||v.call||vdef(v)?.trailer||v.condition<20||!vdef(v))throw Error('Fahrzeug nicht alarmierbar.');
  const st=station(s,v.station),def=vdef(v);
- if(!st)throw Error('Feuerwache nicht gefunden.');
+ if(!st||st.type==='ftz')throw Error('Einsatzfahrzeuge müssen einer Feuerwache zugeordnet sein.');
  let pool=members(s,v.station).filter(p=>!excluded.has(p.id)&&available(s,p,at)&&p.q.includes('TM')&&(!chosen||chosen.includes(p.id)));
  const factor=P.organizationFactor(s,v.station);
  const arrival=p=>{let h=new Date(at).getHours(),working=new Date(at).getDay()%6!==0&&p.start>=0&&(p.start<p.end?h>=p.start&&h<p.end:h>=p.start||h<p.end);return Math.max(1,(distance(working?p.work:p.home,st.pos)*2+1)*factor)};
@@ -416,13 +453,13 @@ export function startMaintenance(s,v,at=time(s)){
 export function startMaterialCleaning(s,st,at=time(s)){
  if(!s.stations.includes(st)||st.cleanEnd)throw Error('Aufbereitung läuft bereits.');
  if(!sum(st.dirty))throw Error('Kein verschmutztes Material.');
- let main=s.stations.find(t=>t.type==='main');if(!main?.rooms.some(r=>r.type==='as')||!main?.rooms.some(r=>r.type==='schlauch'))throw Error('Zentrale Atemschutz- und Schlauchwerkstatt erforderlich.');
+ const central=s.stations.filter(t=>t.type==='main'||t.type==='ftz');if(!central.some(st=>st.rooms.some(r=>r.type==='as'))||!central.some(st=>st.rooms.some(r=>r.type==='schlauch')))throw Error('Zentrale Atemschutz- und Schlauchwerkstatt erforderlich.');
  st.cleanEnd=at+P.materialDuration(s,st.id,st.dirty);
 }
 export function tick(s,now=time(s),allowAuto=true){F.tickEconomy(s,now);for(let t of s.training.filter(t=>t.end<=now)){let p=s.people.find(p=>p.id===t.p);if(p){p.q.push(t.k);p.busy=null;log(s,p.name+' hat '+lookup(courses,t.k).name+' abgeschlossen.');F.mail(s,'info','Lehrgang abgeschlossen',p.name+' hat den Lehrgang '+lookup(courses,t.k).name+' erfolgreich abgeschlossen.',{},t.end)}let a=s.people.find(p=>p.id===t.instructor);if(a)a.busy=null;}s.training=s.training.filter(t=>t.end>now);
  P.tickPersonnel(s,now);
  tickMissions(s,now);
- for(let st of s.stations){if(st.cleanEnd&&st.cleanEnd<=now){for(let [k,n] of Object.entries(st.dirty))st.stock[k]=(st.stock[k]||0)+n;st.dirty={};st.cleanEnd=0;}if(st.youth&&st.nextYouth<=now){addApplicant(s,person(st,false));st.nextYouth=now+P.youthInterval(s,st.id);}}
+ for(let st of s.stations){if(st.cleanEnd&&st.cleanEnd<=now){for(let [k,n] of Object.entries(st.dirty))st.stock[k]=(st.stock[k]||0)+n;st.dirty={};st.cleanEnd=0;}if(st.type!=='ftz'&&st.youth&&st.nextYouth<=now){addApplicant(s,person(st,false));st.nextYouth=now+P.youthInterval(s,st.id);}}
  // One regular application per elapsed 24-hour interval, including time spent offline.
  if(!s.applicantDaily||!Number.isFinite(s.nextApplicant))migrateGame(s);
  const eligible=s.stations.filter(st=>st.type!=='ftz');
