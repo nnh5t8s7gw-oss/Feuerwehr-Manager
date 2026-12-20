@@ -56,10 +56,13 @@ test('UI: erster Start, manuelle Aktivierung, neues Spiel aus aktivem Spielstand
   assert.match(nodes.get('#main').innerHTML,/startet pausiert/);assert.doesNotMatch(nodes.get('#main').innerHTML,/Breitengrad|Längengrad/);
   document.querySelector('#newCity').value='Teststadt';
     document.querySelector('#startMode').value='new';
+  assert.match(nodes.get('#main').innerHTML,/id="startPace"/);
+  await listeners.change({target:{id:'startPace',value:'fast',dataset:{}}});
+  assert.match(nodes.get('#main').innerHTML,/1 Minute nach dem Abschluss/);
   const map=nodes.get('#map'),e={target:{closest(){return null}},pointerId:1,clientX:440,clientY:230,type:'pointerup',preventDefault(){}};map.onpointerdown(e);map.onpointerup(e);
   action(nodes.get('#main').innerHTML,'Spiel neu starten');
   assert.equal(JSON.parse(saved).active,false);assert.equal(JSON.parse(saved).city,'Teststadt');assert.notDeepEqual(JSON.parse(saved).pos,[51.645,11.511]);
-  assert.equal(JSON.parse(saved).calls.length,0);assert.match(nodes.get('#pause').textContent,/Pausiert/);
+  assert.equal(JSON.parse(saved).calls.length,0);assert.equal(JSON.parse(saved).incidentPace,'fast');assert.match(nodes.get('#pause').textContent,/Pausiert/);
   interval();
   assert.equal(JSON.parse(saved).calls.length,0);
   nodes.get('#pause').onclick();assert.equal(JSON.parse(saved).active,true);

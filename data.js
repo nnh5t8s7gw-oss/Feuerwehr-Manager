@@ -1,4 +1,4 @@
-import {expandCatalog} from './vehicle-catalog.js?v=0.1.13';
+import {expandCatalog} from './vehicle-catalog.js?v=0.1.16';
 export const H=3600000, D=24*H;
 export const VEHICLE_DELIVERY_MS=15*60000;
 export const rooms=[
@@ -11,24 +11,33 @@ export const rooms=[
 {id:'as',name:'Atemschutzwerkstatt',price:25000,main:true},{id:'schlauch',name:'Schlauchwerkstatt',price:20000,main:true},
 {id:'werkstatt',name:'Fahrzeugwerkstatt',price:30000,main:true},{id:'wasch',name:'Waschhalle',price:15000,main:true},
 {id:'sozial',name:'Sozialraum',price:5000},{id:'jugend',name:'Jugendraum',price:7500},{id:'funk',name:'Funkraum',price:7500},{id:'buero',name:'Büro',price:3000}];
+export const materialGroups=[
+{id:'psa',name:'Persönliche Schutzausrüstung'},
+{id:'fire',name:'Brandbekämpfung'},
+{id:'th',name:'Technische Hilfeleistung'}];
 export const items=[
-{id:'psa',name:'Persönliche Schutzausrüstung',price:900,kg:8,l:20,cat:'Bekleidung'},
-{id:'b',name:'B-Druckschlauch (20 m)',price:130,kg:10,l:18,cat:'Wasser'},
-{id:'c',name:'C-Druckschlauch (15 m)',price:85,kg:6,l:11,cat:'Wasser'},
-{id:'pa',name:'Atemschutzgerät',price:1250,kg:15,l:30,cat:'Atemschutz'},
-{id:'rohr',name:'Strahlrohr',price:280,kg:3,l:6,cat:'Wasser'},
-{id:'verteiler',name:'Verteiler',price:350,kg:4,l:10,cat:'Wasser'},
-{id:'pumpe',name:'Tragkraftspritze',price:6000,kg:150,l:220,cat:'Wasser'},
-{id:'rettung',name:'Hydraulischer Rettungssatz',price:8500,kg:90,l:150,cat:'TH'},
-{id:'halligan',name:'Halligan-Tool',price:250,kg:5,l:8,cat:'TH'},
-{id:'axt',name:'Feuerwehraxt',price:70,kg:3,l:5,cat:'TH'},
-{id:'trage',name:'Schleifkorbtrage',price:650,kg:13,l:180,cat:'Rettung'},
-{id:'sprung',name:'Sprungretter',price:2900,kg:55,l:200,cat:'Rettung'},
-{id:'kegel',name:'Verkehrsleitkegel',price:30,kg:4,l:12,cat:'Absicherung'},
-{id:'licht',name:'Handscheinwerfer',price:110,kg:2,l:4,cat:'Beleuchtung'},
-{id:'saege',name:'Motorkettensäge',price:550,kg:7,l:25,cat:'TH'},
-{id:'binder',name:'Ölbindemittel (Sack)',price:25,kg:10,l:15,cat:'Verbrauch'},
-{id:'schaum',name:'Schaummittel (Kanister)',price:120,kg:20,l:20,cat:'Verbrauch'}];
+{id:'psa',name:'Persönliche Schutzausrüstung',price:900,kg:8,l:20,cat:'Bekleidung',group:'psa'},
+{id:'pa',name:'Atemschutzgerät',price:1250,kg:15,l:30,cat:'Atemschutz',group:'psa'},
+{id:'b',name:'B-Druckschlauch (20 m)',price:130,kg:10,l:18,cat:'Wasser',group:'fire'},
+{id:'c',name:'C-Druckschlauch (15 m)',price:85,kg:6,l:11,cat:'Wasser',group:'fire'},
+{id:'saugschlauch',name:'Saugschlauch',price:250,kg:12,l:40,cat:'Wasser',group:'fire'},
+{id:'rohr',name:'Strahlrohr',price:280,kg:3,l:6,cat:'Wasser',group:'fire'},
+{id:'verteiler',name:'Verteiler',price:350,kg:4,l:10,cat:'Wasser',group:'fire'},
+{id:'pumpe',name:'Tragkraftspritze',price:6000,kg:150,l:220,cat:'Wasser',group:'fire'},
+{id:'schaum',name:'Schaummittel (Kanister)',price:120,kg:20,l:20,cat:'Verbrauch',group:'fire'},
+{id:'steckleiter',name:'Steckleiter',price:1200,kg:40,l:160,cat:'Rettung',group:'fire'},
+{id:'rettung',name:'Hydraulischer Rettungssatz',price:8500,kg:90,l:150,cat:'TH',group:'th'},
+{id:'halligan',name:'Halligan-Tool',price:250,kg:5,l:8,cat:'TH',group:'th'},
+{id:'axt',name:'Feuerwehraxt',price:70,kg:3,l:5,cat:'TH',group:'th'},
+{id:'trage',name:'Schleifkorbtrage',price:650,kg:13,l:180,cat:'Rettung',group:'th'},
+{id:'sprung',name:'Sprungretter',price:2900,kg:55,l:200,cat:'Rettung',group:'th'},
+{id:'kegel',name:'Verkehrsleitkegel',price:30,kg:4,l:12,cat:'Absicherung',group:'th'},
+{id:'licht',name:'Handscheinwerfer',price:110,kg:2,l:4,cat:'Beleuchtung',group:'th'},
+{id:'saege',name:'Motorkettensäge',price:550,kg:7,l:25,cat:'TH',group:'th'},
+{id:'binder',name:'Ölbindemittel (Sack)',price:25,kg:10,l:15,cat:'Verbrauch',group:'th'},
+{id:'werkzeugkoffer',name:'Werkzeugkoffer',price:250,kg:12,l:22,cat:'TH',group:'th'},
+{id:'cfixkoffer',name:'Zieh-Fix-Koffer',price:450,kg:10,l:22,cat:'TH',group:'th'},
+{id:'faltdreieck',name:'Faltdreieck',price:80,kg:4,l:6,cat:'Absicherung',group:'th'}];
 export const vehicles=expandCatalog([
 {id:'hlf',name:'HLF 20',price:65000,seats:9,kg:1800,l:2400,water:2000,drive:'C',default:{b:8,c:8,pa:4,rohr:3,verteiler:1,rettung:1,halligan:1,kegel:4,licht:2}},
 {id:'lf',name:'LF 10',price:40000,seats:9,kg:1400,l:2000,water:1200,drive:'C',default:{b:8,c:6,pa:4,rohr:2,verteiler:1,kegel:4}},
@@ -48,7 +57,7 @@ export const vehicles=expandCatalog([
 {id:'wlf',name:'WLF',price:50000,seats:3,kg:4500,l:5000,water:0,drive:'C',default:{}},
 {id:'ab',name:'Abrollbehälter Logistik',price:12000,seats:0,kg:3000,l:5000,water:0,drive:null,default:{},trailer:true}]);
 export const courses=[
-['TM','Truppmann',2,'main',[]],['TF','Truppführer',2,'main',['TM']],['SF','Sprechfunker',2,'main',['TM']],['AGT','Atemschutzgeräteträger',2,'ftz',['TM']],['MA','Maschinist',2,'ftz',['TM']],['TH','Technische Hilfeleistung',2,'both',['TM']],['GF','Gruppenführer',3,'land',['TF','SF']],['ZF','Zugführer',4,'land',['GF']],['VF','Verbandsführer',5,'land',['ZF']],['JW','Jugendfeuerwehrwart',2,'land',['TM']],['GW','Gerätewart',2,'both',['TM']],['AGW','Atemschutzgerätewart',2,'ftz',['AGT']],['AL','Ausbildungslehre',3,'land',['GF']],...['TM','SF','AGT','MA','TH'].map(q=>['A_'+q,'Kreisausbilder '+q,2,'land',['AL',q]]),['VEG','Vegetationsbrandbekämpfung',2,'ftz',['TM']],['EV','Elektrofahrzeugbrand',2,'ftz',['TM']]
+['TM','Truppmann',2,'main',[]],['TUER','Lehrgang Türöffnung',1,'site',['TM']],['TF','Truppführer',2,'main',['TM']],['SF','Sprechfunker',2,'main',['TM']],['AGT','Atemschutzgeräteträger',2,'ftz',['TM']],['MA','Maschinist',2,'ftz',['TM']],['TH','Technische Hilfeleistung',2,'both',['TM']],['GF','Gruppenführer',3,'land',['TF','SF']],['ZF','Zugführer',4,'land',['GF']],['VF','Verbandsführer',5,'land',['ZF']],['JW','Jugendfeuerwehrwart',2,'land',['TM']],['GW','Gerätewart',2,'both',['TM']],['AGW','Atemschutzgerätewart',2,'ftz',['AGT']],['AL','Ausbildungslehre',3,'land',['GF']],...['TM','SF','AGT','MA','TH'].map(q=>['A_'+q,'Kreisausbilder '+q,2,'land',['AL',q]]),['VEG','Vegetationsbrandbekämpfung',2,'ftz',['TM']],['EV','Elektrofahrzeugbrand',2,'ftz',['TM']]
 ].map(([id,name,days,place,req])=>({id,name,days,place,req}));
 const ladder={label:'Drehleiter',types:vehicles.filter(v=>v.category==='ladder').map(v=>v.id)};
 const command={label:'Einsatzleitwagen',types:['elw','kdow','elw2','elwst']};

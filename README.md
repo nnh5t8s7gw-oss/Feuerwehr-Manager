@@ -1,4 +1,51 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.11.1
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.16
+
+## Alpha 0.1.16 – Einstellbares Einsatzaufkommen
+
+Unter **Spielstand & Test → Einsatzgenerierung** oder bei der Einrichtung eines neuen Spiels kann der Einsatzrhythmus ausgewählt werden. Die Auswahl wird im lokalen Spielstand gespeichert; der aktuelle Modus erscheint auch in der Übersicht. Bestehende Spielstände ohne Einstellung übernehmen Realistisch. Ein Wechsel ist jederzeit möglich, auch während eines Einsatzes.
+
+| Modus | Ablauf |
+|---|---|
+| Realistisch (Standard) | An jedem lokalen Spiel-Kalendertag 0, 1, 2 oder 3 zufällige Alarmgelegenheiten (vorläufige Wahrscheinlichkeiten 20 %, 25 %, 30 %, 25 %). Zeitpunkte werden über den Tag verteilt und gespeichert. Gelegenheiten ohne ausreichende Kapazität entfallen, ebenso verpasste Gelegenheiten nach Pausen oder längerer Abwesenheit. Seltene, kapazitätsabhängige Paralleleinsätze wie bisher (5 % pro geeignetem geplantem Alarmversuch). |
+| Regelmäßig | Zufällig 3, 4 oder 5 Minuten nach Abschluss des letzten offenen Einsatzes, wenn passende Fahrzeuge, Material und Personal verfügbar sind. |
+| Schnell | Eine Minute nach Abschluss des letzten offenen Einsatzes, wenn passende Einsatzmittel verfügbar sind. |
+
+In Regelmäßig und Schnell gibt es keine automatischen Paralleleinsätze. Ist beispielsweise das letzte Fahrzeug auf Rückfahrt oder in Nachbereitung, wird die Kapazität alle 15 Sekunden erneut geprüft. Bei Moduswechsel oder erneuter Aktivierung nach Pause läuft der Abstand ab dann erneut, sofern kein Einsatz offen ist. Manuelle Testalarme und Nachalarmierung sind weiterhin möglich. Der bisherige einmalige Startalarmversuch 30 reale Sekunden nach der allerersten Aktivierung eines neuen Spielstands bleibt als Einstieg erhalten. In Realistisch wird dafür eine verbleibende Tagesgelegenheit genutzt, wenn vorhanden; nur der Einstieg ist eine Ausnahme bei sonst einsatzfreien Tagen. Die reguläre Echtzeit, Einsatzdauer, Finanzen, Material und die AAO bleiben unverändert. Kein Alarmstapel nach Abwesenheit, keine serverseitigen Alarme bei geschlossenem Spiel.
+
+118/118 automatisierte Tests bestanden (einschließlich wechselnder Tagespläne, Moduswechsel, Kapazitätsgrenzen, Pausen, Altspielständen und UI). Echte Darstellung im iPhone-Browser noch nicht geprüft.
+
+**Update von Alpha 0.1.15:** Nur das Update-ZIP entpacken und alle enthaltenen Dateien im bisherigen Repository-Hauptverzeichnis hochladen. Gleichnamige Dateien ersetzen. Keine Fahrzeug-, Hallen- oder Materialbilder erneut hochladen. Kopfzeile Alpha 0.1.16 prüfen.
+
+## Alpha 0.1.15 – Zieh-Fix-Koffer und Standortausbildung Türöffnung
+
+- Der Artikel heißt korrekt **Zieh-Fix-Koffer**. Seine interne Artikel-ID und damit Bestände, Beladung und bestehende Spielstände bleiben unverändert. Alle Bilddateien bleiben unverändert.
+- Unter Personal & Ausbildung → Lehrgänge → Standortausbildung steht **Lehrgang Türöffnung** zur Verfügung. Voraussetzung ist Truppmann; der Lehrgang findet an der eigenen Feuerwache statt, nicht in der FTZ. Ein separater Schulungsraum ist für diese praktische Standortausbildung nicht nötig. Vorläufige Spielbalance: ein Spieltag, 150 €; der bestehende Ausbildungsleitungsbonus kann die Dauer verkürzen.
+- Türöffnungen bleiben auch auf bisherige Weise möglich. Ist mindestens ein Zieh-Fix-Koffer auf einem Fahrzeug vor Ort und mindestens eine beteiligte eigene Einsatzkraft hat den Lehrgang abgeschlossen, wird der Koffer in der Simulation verwendet und deckt den Bedarf eines Halligan-Tools ab. Der zusätzliche Beleuchtungs-, Kräfte- und sonstige Bedarf bleibt erhalten. Der Koffer ist wiederverwendbar.
+- Die Vergütung steigt in diesem Fall einmalig um 10 % des Einsatzgrundbetrags (TH1: 250 € + 25 € = 275 €; bei höherem Stichwort ebenfalls 10 % des dann geltenden Betrags). Kein Bonus bei Fehlalarm, Abbruch, anderer Einsatzart, fehlender Qualifikation oder Koffer nur im Lager / an der Wache / auf Anfahrt.
+- Die Funkmeldung, laufende Einsatzansicht, das Archiv und die Finanzbuchung dokumentieren die Verwendung beziehungsweise den Bonus. Vergütungen früher abgeschlossener Einsätze bleiben unverändert.
+- 111/111 automatisierte Tests bestanden. Echte Darstellung im iPhone-Browser noch nicht geprüft.
+
+**Update von Alpha 0.1.14:** Nur das Update-ZIP entpacken und alle enthaltenen Dateien im bisherigen Repository-Hauptverzeichnis hochladen. Gleichnamige Dateien ersetzen. Keine Fahrzeug-, Hallen- oder Materialbilder erneut hochladen. Die Kopfzeile muss Alpha 0.1.15 anzeigen.
+
+## Alpha 0.1.14 – Materiallager und Ausrüstungsgegenstände
+
+- Das Materiallager zeigt 22 Artikel in drei Gruppen: Persönliche Schutzausrüstung (inkl. Atemschutzgerät), Brandbekämpfung und Technische Hilfeleistung. Jede Gruppe ist einzeln filterbar. Die Bestände, Preise sowie Einkaufsschaltflächen bleiben direkt zugänglich. Die Lagerbelegung umfasst sauberes und verschmutztes Material.
+- Jeder Artikel hat ein separat erkennbares, realitätsnah illustriertes Icon. Die Tragkraftspritze zeigt ein Tragegestell, Manometer und Saug-/Druckanschlüsse; der Schaummittelkanister ist gelb. Es sind KI-generierte Spielgrafiken, keine verbindlichen Geräteabbildungen.
+- Fuhrpark: dieselbe Gruppierung, Filter und Icons bei individueller Fahrzeugbeladung. Einkleidung (PSA) bleibt wie bisher der Personalverwaltung vorbehalten. Aufbereitung zeigt dieselben Icons, Materialtransport verwendet gruppierte Artikelauswahl. Neue Artikel starten im Lager mit 0 Stück; bestehende Artikel und Beladungen behalten ihre Werte.
+- Die fünf neuen Artikel sind aus dem Lager zu beschaffen, zu transferieren und auf Fahrzeuge zu verladen. Preise, Gewichte und Volumina sind vorläufige Spielbalance-Werte, keine Herstellerdaten. Die Steckleiter bildet spieltechnisch einen Satz ab; der Zieh-Fix-Koffer ist vorläufig der technischen Hilfeleistung zugeordnet und als geschlossener Koffer dargestellt.
+
+| Artikel | Gruppe | Preis | Gewicht | Volumen |
+|---|---|---:|---:|---:|
+| Werkzeugkoffer | Technische Hilfeleistung | 250 € | 12 kg | 22 l |
+| Zieh-Fix-Koffer | Technische Hilfeleistung | 450 € | 10 kg | 22 l |
+| Steckleiter | Brandbekämpfung | 1.200 € | 40 kg | 160 l |
+| Saugschlauch | Brandbekämpfung | 250 € | 12 kg | 40 l |
+| Faltdreieck | Technische Hilfeleistung | 80 € | 4 kg | 6 l |
+
+- Bestehende Standardbeladungen und Einsatzanforderungen wurden nicht geändert; die verbindliche Berücksichtigung der neuen Geräte bei Einsatzauswertung und Standardbeladungen folgt mit der Vertiefung der Einsätze. Die neuen materialbezogenen Bilddateien sind offline verfügbar.
+- 105/105 automatisierte Tests bestanden, inkl. Katalog, Bildzuordnung, Kauf, Transfer, Beladung, Lagergrenzen, Altspielständen, Filter und UI-Interaktionen. Echte Darstellung im iPhone-Browser noch nicht geprüft.
+
+**Update von Alpha 0.1.13:** Nur das Update-ZIP entpacken und alle enthaltenen Dateien im bisherigen Repository-Hauptverzeichnis hochladen. Gleichnamige Dateien ersetzen. Fahrzeugbilder und Hallengrafiken wurden nicht verändert und brauchen nicht nochmals hochgeladen zu werden. Die drei neuen Materialbilder müssen mit hochgeladen werden. Die Kopfzeile muss Alpha 0.1.14 anzeigen.
 
 ## Aktualisierung über GitHub Pages
 Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repository-Hauptverzeichnis hochladen** (keinen zusätzlichen Ordner anlegen). Gleichnamige Dateien überschreiben. Änderungen committen und auf den Pages-Build warten. Anschließend die Seite neu laden. Falls noch die alte Alpha angezeigt wird, die installierte PWA ganz schließen und erneut öffnen bzw. im Browser neu laden. Den lokalen Speicher **nicht löschen**. Der unveränderte Speicherschlüssel `einsatzbereit-alpha01` und das Format 1 übernehmen vorhandene Spielstände. Zur Sicherheit vorher über Spielstand & Test einen JSON-Export erstellen.
