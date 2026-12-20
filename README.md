@@ -272,3 +272,20 @@ Wie gewohnt alle Dateien aus dem ZIP im bisherigen GitHub-Pages-Hauptverzeichnis
 - 98 automatisierte Prüfungen einschließlich vier FTZ-Regressionstests. Live-Test auf einem iPhone/GitHub Pages ausstehend.
 
 ZIP wie gewohnt im bisherigen GitHub-Pages-Hauptverzeichnis entpacken und alle Dateien ersetzen/hinzufügen. Zuvor den Spielstand exportieren. Nach Bereitstellung Spiel schließen und neu öffnen; Kopfzeile Alpha 0.1.12.2 prüfen.
+
+## Alpha 0.1.13 – einheitliche Seitenansicht
+
+- 96 Fahrzeug- und Ausrüstungstypen mit 113 grafisch getrennten Ausführungen in seitlicher, leicht erhöhter Perspektive. Der alte Katalog, Fahrzeug-IDs, gespeicherte Varianten, Beladungen und alle Spielregeln bleiben unverändert. Auch ältere Spielstände verwenden die neuen Grafiken automatisch.
+- Die Fahrzeughallen und Gerätehallen verwenden den abgestimmten breiten Garagenentwurf: solide Rück-/Seitenwand, offene Ausfahrt in Fahrtrichtung rechts, gelbe Stellplatzmarkierungen. Leere Halle und Fahrzeug werden getrennt angezeigt. Die Fahrzeuggröße wird anhand von Fahrzeugklasse und Bildformat angepasst (PKW, Transporter, LKW, Anhänger und Abrollbehälter).
+- Fahrzeughallen sind gruppiert und haben eine eigene breite Kachel. Desktop bis zu drei Hallen nebeneinander, Tablet zwei, kleine Smartphones jeweils eine pro Zeile. Die restlichen Raumkacheln und freien Bauflächen behalten das bisherige Raster und ihre gespeicherten Plätze.
+- Fahrzeuge in Halle, Fuhrpark, Neufahrzeug-/Gebrauchtmarkt und Altbestand verwenden die gleiche zur individuellen Ausführung passende Seitenansicht. Die bisherige flackerfreie DOM-Aktualisierung bleibt bestehen.
+- Die 113 Ausschnitte liegen in 11 WebP-Bilddateien; die separate leere Halle ist ebenfalls WebP. Die zuvor generierten Draufsichten werden nicht mehr benötigt und sind in dieser Vollversion nicht enthalten. Sie dürfen im bisherigen GitHub-Repository bleiben, ohne die neue Version zu beeinträchtigen.
+- Kartenmarker, Verfolgung der Straßenroute und Blaulichtanimation bleiben unabhängig von dieser Grafik-Umstellung und werden noch nicht verändert.
+- Alle neuen Fahrzeuggrafiken sind KI-generierte, modellorientierte Darstellungen; die technische Übereinstimmung mit einem konkreten Originalfahrzeug ist nicht für jedes Fahrgestell und jeden Aufbau geprüft. Alle 113 Bildausschnitte wurden auf Format und Dateigrenzen geprüft.
+- 100 automatisierte Prüfungen bestanden; grafische Stichprobe mit separater Hallen-/Fahrzeugkomposition. Browser-Livetest auf einem iPhone oder auf GitHub Pages noch ausstehend.
+
+### Installation
+
+**Update von Alpha 0.1.12.2:** Nur das Update-ZIP entpacken und alle darin enthaltenen Dateien im bisherigen Repository-Hauptverzeichnis hochladen (gleichnamige ersetzen). Die bisherigen Fahrzeug-Draufsichten müssen weder erneut hochgeladen noch gelöscht werden. Die neuen Seitenansichten müssen vollständig mit hochgeladen werden.
+
+**Neuinstallation oder ältere Version:** Vollversion ZIP entpacken und alle enthaltenen Dateien in das Hauptverzeichnis hochladen. Bei vorhandenen Spielständen vorher zur Sicherheit eine Spielstandsicherung exportieren. Nach GitHub-Pages-Bereitstellung Spiel schließen und neu öffnen. Die Kopfzeile muss Alpha 0.1.13 anzeigen.

@@ -20,7 +20,7 @@ test('Alle HTML-, Manifest- und Modulreferenzen liegen im Hauptverzeichnis',()=>
   for(const match of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))check(match[1]);
   const manifest=JSON.parse(read('manifest.webmanifest'));
   [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(i=>i.src)].forEach(check);
-  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js','vehicle-catalog.js','vehicle-atlases.js','view-refresh.js']){
+  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js','vehicle-catalog.js','side-vehicle-atlases.js','view-refresh.js']){
     for(const match of read(name).matchAll(/from\s+['"](\.\/[^'"]+)['"]/g))check(match[1]);
   }
   check('./sw.js');
@@ -35,6 +35,6 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   vm.runInNewContext(read('sw.js'),sandbox);
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
-  precached.forEach(check);for(const n of readdirSync(root).filter(n=>n.startsWith('art-')&&n.endsWith('.png')))assert.ok(precached.includes('./'+n+'?v=0.1.12.2'),n);
-  for(const path of ['./view-refresh.js?v=0.1.12.2','./app.js?v=0.1.12.2','./economy.js?v=0.1.12.2','./dynamics.js?v=0.1.12.2','./personnel.js?v=0.1.12.2','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.12.2','./routing.js?v=0.1.12.2','./radio.js?v=0.1.12.2','./vehicle-graphics.js?v=0.1.12.2','./locations.js?v=0.1.12.2','./data.js?v=0.1.12.2','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.12.2','./style.css?v=0.1.12.2','./room-art.png?v=0.1.12.2','./vehicle-art.png?v=0.1.12.2','./station-graphics.js?v=0.1.12.2'])assert.ok(precached.includes(path),path);
+  precached.forEach(check);for(const n of readdirSync(root).filter(n=>n.startsWith('seite-fahrzeuge-')&&n.endsWith('.webp')))assert.ok(precached.includes('./'+n+'?v=0.1.13'),n);
+  for(const path of ['./view-refresh.js?v=0.1.13','./app.js?v=0.1.13','./economy.js?v=0.1.13','./dynamics.js?v=0.1.13','./personnel.js?v=0.1.13','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.13','./routing.js?v=0.1.13','./radio.js?v=0.1.13','./vehicle-graphics.js?v=0.1.13','./locations.js?v=0.1.13','./data.js?v=0.1.13','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.13','./style.css?v=0.1.13','./room-art.png?v=0.1.13','./halle-seitenansicht.webp?v=0.1.13','./side-vehicle-atlases.js?v=0.1.13','./station-graphics.js?v=0.1.13'])assert.ok(precached.includes(path),path);
 });

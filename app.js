@@ -1,15 +1,15 @@
-import {patchHTML} from './view-refresh.js?v=0.1.12.2';
-import {categories,variantFor,eraLabel,sourceLabel} from './vehicle-catalog.js?v=0.1.12.2';
-import * as P from './personnel.js?v=0.1.12.2';
-import {incidentName,incidentKeyword,OUTCOME_LABELS} from './dynamics.js?v=0.1.12.2';
-import * as F from './economy.js?v=0.1.12.2';
-import {catalogKey,fetchCatalog,relativeDescription,reverseLabel,locationKind} from './locations.js?v=0.1.12.2';
-import {requestRoute,fallbackRoute,routePosition,tripProgress,countdown,travelMs} from './routing.js?v=0.1.12.2';
-import {radioMessages,unreadMessages,markRead,radioColor,fmsLabel} from './radio.js?v=0.1.12.2';
-import {graphicFor,vehicleSpriteFor,spriteStyle} from './vehicle-graphics.js?v=0.1.12.2';
-import {roomSpriteStyle,roomLabel} from './station-graphics.js?v=0.1.12.2';
-import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,locs} from './data.js?v=0.1.12.2';
-import * as E from './engine.js?v=0.1.12.2';
+import {patchHTML} from './view-refresh.js?v=0.1.13';
+import {categories,variantFor,eraLabel,sourceLabel} from './vehicle-catalog.js?v=0.1.13';
+import * as P from './personnel.js?v=0.1.13';
+import {incidentName,incidentKeyword,OUTCOME_LABELS} from './dynamics.js?v=0.1.13';
+import * as F from './economy.js?v=0.1.13';
+import {catalogKey,fetchCatalog,relativeDescription,reverseLabel,locationKind} from './locations.js?v=0.1.13';
+import {requestRoute,fallbackRoute,routePosition,tripProgress,countdown,travelMs} from './routing.js?v=0.1.13';
+import {radioMessages,unreadMessages,markRead,radioColor,fmsLabel} from './radio.js?v=0.1.13';
+import {graphicFor,vehicleSpriteFor,spriteStyle} from './vehicle-graphics.js?v=0.1.13';
+import {roomSpriteStyle,roomLabel} from './station-graphics.js?v=0.1.13';
+import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,locs} from './data.js?v=0.1.13';
+import * as E from './engine.js?v=0.1.13';
 const $=q=>document.querySelector(q), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), euro=n=>Math.round(n).toLocaleString('de-DE')+' €', stamp=n=>new Date(n).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}), remain=n=>{let m=Math.max(0,Math.ceil((n-E.time(s))/60000));return m>=1440?Math.floor(m/1440)+' T '+Math.floor(m%1440/60)+' Std.':m>=60?Math.floor(m/60)+' Std. '+m%60+' Min.':m+' Min.'};
 const KEY='einsatzbereit-alpha01';let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch{};const firstLaunch=!s||s.version!==1;if(firstLaunch){s=E.createGame();if(typeof window!=='undefined')s.setupPending=true;}E.migrateGame(s);let startup=E.createStartupSession(s);let mailFilter='all',financeFilter='all',vehicleMarket='new',marketCategory='all',marketSearch='',archiveKeyword='all',archiveDate='',archiveSearch='',archivePage=0,selectedArchive=null;let trainingScope='all',page='overview',sel=s.stations[0].id,selectedVehicle=s.vehicles[0]?.id, selectedPerson=s.people[0]?.id, selectedCall=null,buildRoom='halle',mapCenter=[...s.pos],mapZoom=13,mapPick=[...s.pos],tileSize=256;let actions={};
 const addresses=new Map(), pending=new Set(), failures=new Map();let geoQueue=Promise.resolve(),audio=null,seen=new Set(s.calls.map(c=>c.id));
@@ -126,8 +126,9 @@ function stationsView(){
  if(!available.some(r=>r.id===buildRoom))buildRoom=available[0].id;
  const last=Math.max(-1,...st.rooms.map(r=>r.y*6+r.x)),defaultSlots=Math.min(30,Math.max(18,Math.ceil((last+1)/6)*6)),limit=showAllBuildSlots?30:defaultSlots;
  const ordered=E.orderedRooms(st),free=Array.from({length:30},(_,i)=>({x:i%6,y:Math.floor(i/6)})).filter(p=>!st.rooms.some(r=>r.x===p.x&&r.y===p.y));
- const spots=[...ordered.map(r=>roomCard(st,r)),...free.slice(0,Math.max(0,limit-ordered.length)).map(p=>emptyRoomSlot(st,p.x,p.y))];
- const canvas='<div class="floor graphical-floor">'+spots.join('')+'</div>'+(defaultSlots<30?'<div class="room-more">'+btn(showAllBuildSlots?'Weniger Bauflächen anzeigen':'Weitere '+(30-defaultSlots)+' Bauflächen anzeigen',()=>{showAllBuildSlots=!showAllBuildSlots;})+'</div>':'');
+ const garages=ordered.filter(r=>r.type==='halle').map(r=>roomCard(st,r));
+ const spots=[...ordered.filter(r=>r.type!=='halle').map(r=>roomCard(st,r)),...free.slice(0,Math.max(0,limit-ordered.length)).map(p=>emptyRoomSlot(st,p.x,p.y))];
+ const canvas=(garages.length?'<h3 class="room-group-heading">'+(isFtz?'Gerätehallen':'Fahrzeughallen')+'</h3><div class="floor graphical-floor garage-grid" data-ui-key="garage-tiles">'+garages.join('')+'</div>':'')+'<h3 class="room-group-heading">Räume & Bauflächen</h3><div class="floor graphical-floor" data-ui-key="room-tiles">'+spots.join('')+'</div>'+(defaultSlots<30?'<div class="room-more">'+btn(showAllBuildSlots?'Weniger Bauflächen anzeigen':'Weitere '+(30-defaultSlots)+' Bauflächen anzeigen',()=>{showAllBuildSlots=!showAllBuildSlots;})+'</div>':'');
  return head('Feuerwachen & Einrichtungen','Gebäude bauen und Kapazitäten entwickeln',stationSelect()+btn('Neue Einrichtung',()=>{mapPick=[...s.pos];go('map')},'primary'))+
  '<div class="layout station-layout">'+panel(E.facilityLabel(st),row('Einrichtungstyp',isFtz?'Feuerwehrtechnische Zentrale':st.type==='main'?'Hauptwehr':'Ortsfeuerwehr')+row(isFtz?'Bezeichnung':'Wachenname',st.name,btn('Ändern',()=>renameStationDialog(st)))+
  '<div class="stats mini">'+[[isFtz?'Geräteplätze':'Stellplätze',E.fleet(s,st.id).length+'/'+E.capacity(st,'halle')],isFtz?['Lehrgänge',localCourseCount(st)]:['Spinde',E.members(s,st.id).length+'/'+E.capacity(st,'spind')],['Lager', (E.sum(st.stock)+E.sum(st.dirty))+'/'+E.capacity(st,'lager')]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><strong>'+b+'</strong></div>').join('')+'</div>'+

@@ -93,7 +93,7 @@ nav button>b{flex-shrink:0}
 .room-card{box-shadow:0 2px 6px #0005}
 button.room-card{text-align:center;font:inherit;width:100%;min-height:0}
 button.room-card:hover{border-color:#e66a75;background:#263142}
-.room-art{position:relative;width:100%;aspect-ratio:1/1;flex:none;background-image:url('./room-art.png?v=0.1.12.2');background-size:400% 400%;background-repeat:no-repeat;background-color:#37414c;overflow:hidden}
+.room-art{position:relative;width:100%;aspect-ratio:1/1;flex:none;background-image:url('./room-art.png?v=0.1.13');background-size:400% 400%;background-repeat:no-repeat;background-color:#37414c;overflow:hidden}
 .room-label{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:46px;padding:6px 4px;flex:1}
 .room-name{font-size:clamp(11px,1.15vw,15px);line-height:1.15;color:var(--text);font-weight:750;word-break:normal;overflow-wrap:normal;hyphens:auto;max-width:100%}
 .room-detail,.garage-status{font-size:10px;line-height:1.3;overflow-wrap:anywhere;max-width:100%;color:#b4c1d0}
@@ -105,8 +105,10 @@ button.room-card:hover{border-color:#e66a75;background:#263142}
 .empty-art{width:100%;aspect-ratio:1/1;display:grid;place-items:center;flex:none;font-size:clamp(23px,3vw,40px);font-weight:600;line-height:1;color:#8196ae}
 .graphical-empty .room-name{color:#adbac9;font-weight:600}
 .room-more{display:flex;justify-content:center;margin-top:12px}
-.vehicle-sprite{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--sprite-fill) * var(--sprite-ratio));height:var(--sprite-fill);background-image:url('./vehicle-art.png?v=0.1.12.2');background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}
-.room-vehicle{top:auto;bottom:8%;transform:translateX(-50%);filter:drop-shadow(0 4px 3px #0009)}
+.vehicle-sprite{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--sprite-fill);height:auto;aspect-ratio:var(--sprite-ratio);background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}
+.garage-card .room-art{aspect-ratio:2/1;background-size:100% 100%;background-position:center;background-color:#222}
+.room-vehicle{left:auto;right:13%;top:auto;bottom:15%;transform:none;width:var(--garage-width);filter:drop-shadow(0 3px 2px #0009)}
+.room-group-heading{font-size:clamp(14px,1.3vw,17px);margin:14px 0 7px;color:var(--text)}
 .vehicle-preview,.vehicle-thumb{position:relative;flex:none;aspect-ratio:1/1;overflow:hidden}
 .vehicle-preview{width:min(120px,32vw);background:#121b2690;border-radius:9px;border:1px solid #4d4149}
 .vehicle-thumb{width:48px;height:48px;background:#141f2b;border-radius:7px;border:1px solid #3c4656}
@@ -119,3 +121,13 @@ button.room-card:hover{border-color:#e66a75;background:#263142}
 @media(max-width:360px){.floor.graphical-floor{gap:5px;padding:4px}.room-name{font-size:10px}.room-detail,.garage-status{font-size:8px}}
 .market-filters{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px;margin:12px 0}.market-tabs{display:flex;flex-wrap:wrap;gap:8px}.market-filters input,.market-filters select{width:100%;min-width:0}.market-filters label{min-width:0}.market-filters button{margin-bottom:6px}.market-tabs button{flex:1}
 @media(max-width:600px){.market-filters{grid-template-columns:1fr 1fr}.market-filters button{grid-column:1/-1}.market-tabs button{flex:1 1 100%}}
+
+/* Wide individual side-view bays remain readable on mobile screens. */
+.floor.graphical-floor.garage-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.garage-grid .room-label{min-height:44px;padding:7px 5px}
+.garage-grid .room-name{font-size:clamp(13px,1.3vw,15px)}
+.garage-grid .room-detail,.garage-grid .garage-status{font-size:11px}
+.vehicle-preview{width:min(190px,42vw);aspect-ratio:16/10}
+.vehicle-thumb{width:64px;height:42px}
+@media(max-width:1120px){.floor.graphical-floor.garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.floor.graphical-floor.garage-grid{grid-template-columns:1fr}.vehicle-preview{width:min(155px,40vw)}.vehicle-thumb{width:54px;height:38px}}

@@ -10,8 +10,8 @@ test('Jeder Raumtyp und alle Fahrzeugtypen und Ausführungen haben gültige, ein
  assert.equal(Object.keys(roomSprites).length,rooms.length);
  for(const r of rooms){assert.ok(Number.isInteger(roomSprites[r.id]));assert.match(roomSpriteStyle(r.id),/background-position:/)}
  assert.equal(Object.keys(vehicleSprites).length,vehicles.length);
- for(const v of vehicles)for(const model of v.variants){const a=vehicleSpriteFor(model.art),atlas=a?.atlas||VEHICLE_ATLAS;assert.ok(a,v.id+' '+model.id);assert.ok(a.x>=0&&a.y>=0&&a.x+a.w<=atlas.width&&a.y+a.h<=atlas.height);const png=file(atlas.src);assert.equal(png.readUInt32BE(16),atlas.width);assert.equal(png.readUInt32BE(20),atlas.height);assert.match(spriteStyle(model.art),/background-image:.*background-size:.*background-position:.*--sprite-ratio:/);}
- const room=file('room-art.png'),vehicle=file('vehicle-art.png');assert.equal(room.readUInt32BE(16),1254);assert.equal(room.readUInt32BE(20),1254);assert.equal(vehicle.readUInt32BE(16),1122);assert.equal(vehicle.readUInt32BE(20),1402);assert.equal(vehicle[25],6,'RGBA png');
+ for(const v of vehicles)for(const model of v.variants){const a=vehicleSpriteFor(model.art),atlas=a?.atlas||VEHICLE_ATLAS;assert.ok(a,v.id+' '+model.id);assert.ok(a.x>=0&&a.y>=0&&a.x+a.w<=atlas.width&&a.y+a.h<=atlas.height);assert.ok(a.w>a.h,model.art+' Seitenansicht');assert.ok(a.garageWidth>0&&a.garageWidth<=76,model.art);const webp=file(atlas.src);assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP');assert.match(spriteStyle(model.art),/background-image:.*background-size:.*background-position:.*--sprite-ratio:/);}
+ const room=file('room-art.png'),hall=file('halle-seitenansicht.webp');assert.equal(room.readUInt32BE(16),1254);assert.equal(room.readUInt32BE(20),1254);assert.equal(hall.subarray(8,12).toString(),'WEBP');assert.match(roomSpriteStyle('halle'),/halle-seitenansicht\.webp/);
  const css=file('style.css').toString();assert.match(css,/\.floor\.graphical-floor\{grid-template-columns:repeat\(6,/);assert.match(css,/@media\(max-width:850px\)\{\.floor\.graphical-floor\{grid-template-columns:repeat\(3,/);
 });
 test('Stabile Stellplatzzuordnung auch nach Verkauf, Neubestellung und älterem Spielstand',()=>{
@@ -47,7 +47,7 @@ test('Grafische Wachenansicht: korrekte Hallendarstellung, Fuhrpark-Verknüpfung
  function action(label){const m=[...main().matchAll(/data-act="([^"]+)"[^>]*>([^<]+)<\/button>/g)].find(m=>m[2]===label);assert.ok(m,label);click('[data-act]',{act:m[1]});}
  try{
   await import('./app.js');click('[data-page]',{page:'stations'});
-  assert.match(main(),/graphical-floor/);assert.match(main(),/Einsatz-HLF/);assert.match(main(),/Auf Anfahrt/);assert.match(main(),/Bestellter MTW/);assert.match(main(),/Bestellt/);assert.match(main(),/Bereites LF/);
+  assert.match(main(),/graphical-floor/);assert.match(main(),/garage-grid/);assert.match(main(),/halle-seitenansicht\.webp/);assert.match(main(),/Einsatz-HLF/);assert.match(main(),/Auf Anfahrt/);assert.match(main(),/Bestellter MTW/);assert.match(main(),/Bestellt/);assert.match(main(),/Bereites LF/);
   assert.equal((main().match(/class="vehicle-sprite room-vehicle"/g)||[]).length,1);
   assert.match(main(),/10\/10 Spinde/);assert.match(main(),/5\/10 Spinde/);
   const slot=main().match(/data-act="([^"]+)" title="Fahrzeughalle · Bereites LF/);assert.ok(slot);click('[data-act]',{act:slot[1]});assert.match(main(),/vehicle-preview/);assert.match(main(),/Bereites LF/);assert.match(main(),/vehicle-thumb/);

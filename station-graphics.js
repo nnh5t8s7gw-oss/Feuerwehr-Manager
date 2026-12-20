@@ -1,4 +1,4 @@
 // Each tile is one quarter of a raster image in each dimension, no labels baked into images.
 export const roomSprites={halle:0,spind:1,schule:2,hof:3,lager:4,lagerGross:5,kleider:6,as:7,schlauch:8,werkstatt:9,wasch:10,sozial:11,jugend:12,funk:13,buero:14};
-export function roomSpriteStyle(type){const n=roomSprites[type];return n==null?'':'background-position:'+(n%4/3*100).toFixed(4)+'% '+(Math.floor(n/4)/3*100).toFixed(4)+'%';}
+export function roomSpriteStyle(type){if(type==='halle')return 'background-image:url(./halle-seitenansicht.webp?v=0.1.13);background-position:50% 50%;background-size:100% 100%';const n=roomSprites[type];return n==null?'':'background-position:'+(n%4/3*100).toFixed(4)+'% '+(Math.floor(n/4)/3*100).toFixed(4)+'%';}
 export const roomLabel={halle:'Fahrzeughalle',spind:'Umkleide',schule:'Schulungsraum',hof:'Übungshof',lager:'Kleines Material­lager',lagerGross:'Großes Material­lager',kleider:'Kleider­kammer',as:'Atemschutz­werkstatt',schlauch:'Schlauch­werkstatt',werkstatt:'Fahrzeug­werkstatt',wasch:'Waschhalle',sozial:'Sozialraum',jugend:'Jugendraum',funk:'Funkraum',buero:'Büro'};
