@@ -12,7 +12,7 @@ test('Karten-Overlays können Menü und Kopfzeile nicht überdecken',()=>{
   assert.ok(z('header')<z('#toast'));
 });
 test('Mobiler Kopfbereich kann schrumpfen, Menü ist nur bei Öffnung sichtbar',()=>{
-  const mobile=css.slice(css.lastIndexOf('@media(max-width:850px)'));
+  const mobile=css.slice(css.lastIndexOf('@media(max-width:850px)',css.indexOf('.brand{flex:1 1 0')),css.indexOf('/* Einsatzarchiv */'));
   assert.match(mobile,/\.brand\{[^}]*flex:1 1 0;min-width:0;[^}]*white-space:normal/);
   assert.match(mobile,/\.header-right\{[^}]*flex:0 0 auto/);
   assert.match(mobile,/\.menu\{[^}]*flex:0 0 40px/);

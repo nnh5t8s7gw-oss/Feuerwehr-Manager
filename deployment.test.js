@@ -20,7 +20,7 @@ test('Alle HTML-, Manifest- und Modulreferenzen liegen im Hauptverzeichnis',()=>
   for(const match of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))check(match[1]);
   const manifest=JSON.parse(read('manifest.webmanifest'));
   [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(i=>i.src)].forEach(check);
-  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js']){
+  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js']){
     for(const match of read(name).matchAll(/from\s+['"](\.\/[^'"]+)['"]/g))check(match[1]);
   }
   check('./sw.js');
@@ -36,5 +36,5 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
   precached.forEach(check);
-  for(const path of ['./app.js?v=0.1.11','./economy.js?v=0.1.11','./dynamics.js?v=0.1.11','./personnel.js?v=0.1.11','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.11','./routing.js?v=0.1.11','./radio.js?v=0.1.11','./vehicle-graphics.js?v=0.1.11','./locations.js?v=0.1.11','./data.js?v=0.1.11','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.11','./style.css?v=0.1.11'])assert.ok(precached.includes(path),path);
+  for(const path of ['./app.js?v=0.1.11.1','./economy.js?v=0.1.11.1','./dynamics.js?v=0.1.11.1','./personnel.js?v=0.1.11.1','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.11.1','./routing.js?v=0.1.11.1','./radio.js?v=0.1.11.1','./vehicle-graphics.js?v=0.1.11.1','./locations.js?v=0.1.11.1','./data.js?v=0.1.11.1','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.11.1','./style.css?v=0.1.11.1','./room-art.png?v=0.1.11.1','./vehicle-art.png?v=0.1.11.1','./station-graphics.js?v=0.1.11.1'])assert.ok(precached.includes(path),path);
 });

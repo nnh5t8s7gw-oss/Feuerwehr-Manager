@@ -1,4 +1,4 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.11
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.11.1
 
 ## Aktualisierung über GitHub Pages
 Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repository-Hauptverzeichnis hochladen** (keinen zusätzlichen Ordner anlegen). Gleichnamige Dateien überschreiben. Änderungen committen und auf den Pages-Build warten. Anschließend die Seite neu laden. Falls noch die alte Alpha angezeigt wird, die installierte PWA ganz schließen und erneut öffnen bzw. im Browser neu laden. Den lokalen Speicher **nicht löschen**. Der unveränderte Speicherschlüssel `einsatzbereit-alpha01` und das Format 1 übernehmen vorhandene Spielstände. Zur Sicherheit vorher über Spielstand & Test einen JSON-Export erstellen.
@@ -6,6 +6,19 @@ Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repo
 Der Standardspielstand übernimmt Hettstedt mit älterem HLF 20. Bei einem neuen Spiel können Ort und Startart gewählt werden. Bereits bestehendes Guthaben, Fahrzeuge, Personal, Wachen, AAO und Einsatzberichte bleiben erhalten; die neue Finanzhistorie startet beim vorhandenen Kontostand. Keine rückwirkenden Vergütungen für bereits abgeschlossene Einsätze.
 
 Lokal: `python3 -m http.server 8000`, dann http://localhost:8000. Nicht per Doppelklick auf index.html starten. Karten und Geodienste benötigen Internet.
+
+## Grafikzwischenversion 0.1.11.1 – Gerätehaus und Fuhrpark
+
+Die grafische Wachenansicht setzt den abgestimmten Entwurf um. 15 verschiedene Raumgrafiken und 17 Fahrzeugdarstellungen sind eingebettet und werden über CSS aus zwei originalen, KI-generierten Bildatlanten dargestellt. Die Illustrationen sind fotorealistisch angelegt; sie sind keine exakten Herstellerfotografien. Die Hallen haben offene Vorderseiten ohne quer verlaufendes rotes Tor, sichtbare Rückwände und Stellplatzmarkierungen. Die Fahrzeuge sind separat auf transparentem Hintergrund dargestellt und zeigen mit der Front zur Ausfahrt.
+
+- Auf dem Smartphone drei breite Kacheln je Zeile, auf mittleren Bildschirmen bis zu vier und auf großen Desktop-Bildschirmen sechs. Ganze Raumbezeichnungen mit sinnvollen Trennstellen. Alle 30 bisherigen Bauplätze bleiben erhalten; ein optionaler Schalter zeigt weitere freie Reihen an. Bestehende Räume behalten ihre ursprünglichen Koordinaten und Kapazitäten.
+- Jeder vorhandene Fahrzeugtyp besitzt eine eigene Darstellung. Hallen werden mit dem zugeordneten Fahrzeug gefüllt, solange es an der Wache steht. Während Bestellung, Anfahrt, Einsatz und Rückfahrt bleibt der Stellplatz grafisch leer, mit Hinweis auf den Status. Während Personalzulauf, Nachbereitung und Wartung wird das Fahrzeug weiterhin am zugehörigen Standort dargestellt. Durch Antippen einer belegten bzw. reservierten Halle gelangt man in die Fahrzeugdetails.
+- Stellplatzzuordnung ist dauerhaft gespeichert. Ältere Spielstände erhalten automatisch freie Stellplätze, ohne Fahrzeuge umzustrukturieren; nach Verkauf eines Fahrzeugs bleibt die Zuordnung aller übrigen erhalten. Auch bestellte Fahrzeuge reservieren ihren Stellplatz.
+- Spind- und Lagerbelegung werden rechnerisch auf die Räume verteilt; Lehrgänge und Werkstattarbeiten werden als Statuswerte am Standort bzw. als Gesamtzahl angezeigt. Kein separates physisches Raum- oder Personenmodell; Wartung bewegt das Fahrzeug nicht automatisch in die Werkstattgrafik. Die neue Darstellung ändert die bisherigen Spielmechaniken nicht.
+- Fuhrparkübersicht, Fahrzeugdetail und Beschaffungsmenü verwenden dieselben Fahrzeugbilder. Einsatzkarte verwendet wie bisher die generischen animierten Fahrzeugmarker; spätere fahrzeugspezifische Karten-Icons sowie neue Fahrzeugtypen sind für die weitere Katalogentwicklung vorgesehen.
+- Die Ressourcen sind im Service Worker für Offline-Nutzung enthalten. Alle Dateien direkt im Hauptverzeichnis ablegen. Die ZIP-Datei ist wegen der zusätzlichen Bildatlanten größer als bisher.
+
+83/83 automatisierte Tests bestanden. Zusätzlich geprüft: Vollständigkeit der Bildausschnitte, Warte-/Einsatz-/Rückkehrstatus, Stellplatzmigration, Zuordnung beim Verkauf und Kauf, Aufruf des Fuhrparks aus einer Halle und Bau auf einem freien Platz. Die Oberfläche wurde in simulierter DOM-Umgebung getestet. Live-Ansicht im echten Browser und auf dem iPhone ist noch zu prüfen.
 
 ## Neuerungen 0.1.11 – Einsatzkatalog, Einsatzarchiv und Alarmrhythmus
 

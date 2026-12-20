@@ -1,10 +1,10 @@
-import * as P from './personnel.js?v=0.1.11';
-import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.11';
-import * as F from './economy.js?v=0.1.11';
-import {chooseLocation,canLocate} from './locations.js?v=0.1.11';
-import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.11';
-import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.11';
-import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.11';
+import * as P from './personnel.js?v=0.1.11.1';
+import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.11.1';
+import * as F from './economy.js?v=0.1.11.1';
+import {chooseLocation,canLocate} from './locations.js?v=0.1.11.1';
+import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.11.1';
+import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.11.1';
+import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.11.1';
 export const id=()=>Math.random().toString(36).slice(2,10);
 export const pick=a=>a[Math.floor(Math.random()*a.length)];
 export const lookup=(a,k)=>a.find(x=>x.id===k);
@@ -15,6 +15,24 @@ export const vdef=v=>lookup(vehicles,v.type);
 export const capacity=(st,r)=>st.rooms.filter(x=>x.type===r||r==='lager'&&x.type==='lagerGross').reduce((n,x)=>n+(lookup(rooms,x.type)?.cap||1),0);
 export const members=(s,k)=>s.people.filter(p=>p.station===k);
 export const fleet=(s,k)=>s.vehicles.filter(v=>v.station===k);
+export const garageRooms=st=>st.rooms.filter(r=>r.type==='halle').slice().sort((a,b)=>a.y-b.y||a.x-b.x||a.id.localeCompare(b.id));
+export function syncGarageSlots(s){
+ for(const st of s.stations){
+  const slots=garageRooms(st),vehicles=fleet(s,st.id),used=new Set();
+  for(const v of vehicles){
+   if(slots.some(r=>r.id===v.garageId)&&!used.has(v.garageId))used.add(v.garageId);
+   else delete v.garageId;
+  }
+  for(const v of vehicles)if(!v.garageId){
+   const slot=slots.find(r=>!used.has(r.id));
+   if(slot){v.garageId=slot.id;used.add(slot.id);}
+  }
+ }
+ return s;
+}
+export const garageVehicle=(s,st,room)=>fleet(s,st.id).find(v=>v.garageId===room.id)||null;
+export const vehicleAtGarage=v=>!!v&&['ready','limited','assembling','post','cleaning','maintenance'].includes(v.status);
+
 export const distance=(a,b)=>111*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180));
 export const cost=(s,n,category='Sonstiges',label='Ausgabe')=>F.book(s,-n,category,label);
 export function log(s,msg){s.log.unshift({at:time(s),msg});s.log=s.log.slice(0,100)}
@@ -37,6 +55,7 @@ export function migrateGame(s){
  P.initPersonnel(s);
  // Older saves have already entered normal play. No extra start alarm on each reload.
  s.initialAlarmPending??=false;
+ syncGarageSlots(s);
  return s;
 }
 export function equipStation(s,st){
@@ -71,16 +90,16 @@ export function createGame(city='Hettstedt',pos=locs.Hettstedt,mode='takeover'){
  let s={version:1,city,pos:[...pos],zoom:13,offset:0,money:F.START_CAPITAL[mode]??F.START_CAPITAL.takeover,active:false,initialAlarmPending:true,stations:[],people:[],vehicles:[],applications:[],training:[],calls:[],aao:{},alarmMode:'manual',crewMode:'auto',log:[],nextCall:Date.now()+20*60000,nextApplicant:Date.now()+D,applicantDaily:true,lastTick:Date.now(),external:true};
  let st=newStation(s,'Hauptwehr '+city,'main',pos);
  if(mode==='takeover'){st.rooms=['halle','halle','spind','spind','schule','hof','lager','kleider','buero','funk','werkstatt','schlauch','as'].map((type,i)=>({id:id(),type,x:i%5,y:Math.floor(i/5)}));st.stock={psa:8,b:12,c:10,pa:4,rohr:3,kegel:8,binder:5,trage:1};for(let i=0;i<15;i++){let p=person(st,true,i);if(i<9){p.home=[st.pos[0]+(Math.random()-.5)*.008,st.pos[1]+(Math.random()-.5)*.008];p.work=[...p.home];p.release=true;}s.people.push(p);}let v=makeVehicle(st,'hlf',true);v.condition=68;s.vehicles.push(v);s.aao.b1=[v.id];s.aao.b2=[v.id];}else{equipStation(s,st);s.applications.push(person(st,false,0),person(st,true,1),person(st,true,3));}
- F.initEconomy(s);P.initPersonnel(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;
+ F.initEconomy(s);P.initPersonnel(s);syncGarageSlots(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;
 }
-export function addRoom(s,st,type,x,y){let r=lookup(rooms,type);if(!r||r.main&&st.type==='local')throw Error('Hier nicht verfügbar.');if(st.rooms.some(r=>r.x===x&&r.y===y))throw Error('Feld bereits belegt.');F.purchaseCost(s,r.price,'Gebäude',st.name+' · '+r.name,'room');st.rooms.push({id:id(),type,x,y});}
+export function addRoom(s,st,type,x,y){let r=lookup(rooms,type);if(!r||r.main&&st.type==='local')throw Error('Hier nicht verfügbar.');if(st.rooms.some(r=>r.x===x&&r.y===y))throw Error('Feld bereits belegt.');F.purchaseCost(s,r.price,'Gebäude',st.name+' · '+r.name,'room');st.rooms.push({id:id(),type,x,y});if(type==='halle')syncGarageSlots(s);}
 export function makeVehicle(st,type,loaded=false){let d=lookup(vehicles,type);return {id:id(),type,station:st.id,name:d.name,load:loaded?{...d.default}:{},status:'ready',until:0,condition:100,min:Math.min(d.seats, d.seats>=6?6:d.seats),wait:5,requireAGT:false,crew:[],call:null,dirty:{},water:d.water}}
 export function renameVehicle(s,v,name){name=String(name??'').trim();if(!name||name.length>80)throw Error('Bitte einen Funkrufnamen mit 1–80 Zeichen eingeben.');if(!s.vehicles.includes(v))throw Error('Fahrzeug nicht gefunden.');v.name=name;return v;}
 export function buyVehicle(s,st,type,loaded=true,used=false){
  let d=lookup(vehicles,type);if(!d)throw Error('Unbekannter Fahrzeugtyp.');if(st.type==='ftz'&&d.seats>0)throw Error('Einsatzfahrzeuge an einer Feuerwache stationieren.');
  if(fleet(s,st.id).length>=capacity(st,'halle'))throw Error('Kein freier Stellplatz.');
  F.purchaseCost(s,used?F.usedPrice(d):d.price,'Fahrzeuge',(used?'Gebraucht: ':'Neufahrzeug: ')+d.name+' · '+st.name,'vehicle');
- let v=makeVehicle(st,type,true);if(used)v.condition=55+Math.floor(Math.random()*21);v.status='ordered';v.until=time(s)+VEHICLE_DELIVERY_MS;s.vehicles.push(v);log(s,d.name+' bestellt.');return v;
+ let v=makeVehicle(st,type,true);if(used)v.condition=55+Math.floor(Math.random()*21);v.status='ordered';v.until=time(s)+VEHICLE_DELIVERY_MS;s.vehicles.push(v);syncGarageSlots(s);log(s,d.name+' bestellt.');return v;
 }
 export function sellVehicle(s,v){
  if(!s.vehicles.includes(v)||!['ready','limited'].includes(v.status)||v.call||v.crew.length)throw Error('Nur freie, gelieferte Fahrzeuge können verkauft werden.');

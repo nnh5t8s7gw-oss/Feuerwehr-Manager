@@ -84,3 +84,36 @@ nav button>b{flex-shrink:0}
 .archive-vehicle small{display:block;margin-top:3px}
 .archive-vehicle p{margin:5px 0}
 @media(max-width:720px){.archive-filters{grid-template-columns:1fr;gap:0}.mission-tabs{width:100%}.mission-tabs button{flex:1;min-width:0}}
+
+/* Graphical modular fire station – original art atlas. */
+.station-layout{grid-template-columns:1fr}
+.floor.graphical-floor{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:8px;align-items:stretch}
+.floor.graphical-floor>*{min-height:0;min-width:0;overflow-wrap:normal}
+.room-tile{min-width:0;background:#17212d;border:1px solid #485565;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;text-align:center;padding:0;position:relative;align-self:stretch}
+.room-card{box-shadow:0 2px 6px #0005}
+button.room-card{text-align:center;font:inherit;width:100%;min-height:0}
+button.room-card:hover{border-color:#e66a75;background:#263142}
+.room-art{position:relative;width:100%;aspect-ratio:1/1;flex:none;background-image:url('./room-art.png?v=0.1.11.1');background-size:400% 400%;background-repeat:no-repeat;background-color:#37414c;overflow:hidden}
+.room-label{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:46px;padding:6px 4px;flex:1}
+.room-name{font-size:clamp(11px,1.15vw,15px);line-height:1.15;color:var(--text);font-weight:750;word-break:normal;overflow-wrap:normal;hyphens:auto;max-width:100%}
+.room-detail,.garage-status{font-size:10px;line-height:1.3;overflow-wrap:anywhere;max-width:100%;color:#b4c1d0}
+.garage-status.is-ready{color:#92e6b9}
+.garage-status.is-active{color:#f2c77f}
+.garage-card{border-color:#685766}
+.graphical-empty{border:1px dashed #536276;background:#141d28;color:#94a7ba;box-shadow:none}
+.graphical-empty:hover{border-color:#79a7cf;background:#1f3042}
+.empty-art{width:100%;aspect-ratio:1/1;display:grid;place-items:center;flex:none;font-size:clamp(23px,3vw,40px);font-weight:600;line-height:1;color:#8196ae}
+.graphical-empty .room-name{color:#adbac9;font-weight:600}
+.room-more{display:flex;justify-content:center;margin-top:12px}
+.vehicle-sprite{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--sprite-fill) * var(--sprite-ratio));height:var(--sprite-fill);background-image:url('./vehicle-art.png?v=0.1.11.1');background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}
+.room-vehicle{top:auto;bottom:8%;transform:translateX(-50%);filter:drop-shadow(0 4px 3px #0009)}
+.vehicle-preview,.vehicle-thumb{position:relative;flex:none;aspect-ratio:1/1;overflow:hidden}
+.vehicle-preview{width:min(120px,32vw);background:#121b2690;border-radius:9px;border:1px solid #4d4149}
+.vehicle-thumb{width:48px;height:48px;background:#141f2b;border-radius:7px;border:1px solid #3c4656}
+.vehicle-row-info{display:flex;align-items:center;min-width:0;flex:1;gap:9px}
+.vehicle-row-info>div:last-child{min-width:0;overflow-wrap:anywhere}
+.vehicle-hero>div:last-child{min-width:0;overflow-wrap:anywhere}
+.sprite-fallback{display:grid;place-items:center;width:100%;height:100%;color:#ec737c}
+@media(min-width:851px) and (max-width:1120px){.floor.graphical-floor{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.floor.graphical-floor{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:6px}.room-name{font-size:clamp(10px,2.9vw,13px)}.room-detail,.garage-status{font-size:9px}.room-label{min-height:42px;padding:5px 3px}.vehicle-hero{gap:10px}.vehicle-thumb{width:40px;height:40px}}
+@media(max-width:360px){.floor.graphical-floor{gap:5px;padding:4px}.room-name{font-size:10px}.room-detail,.garage-status{font-size:8px}}
