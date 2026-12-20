@@ -10,3 +10,5 @@
 .radio-support{border-color:#ef963d}.radio-support small{color:#ffb36b}
 .radio-closing{border-color:#a0a9b5}.radio-closing small{color:#bdc7d2}
 .vehicle-type{margin:4px 0 8px;color:#a8b8c8;font-size:13px}
+
+.unread-counter{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 6px;border-radius:20px;background:#b72b3c;color:#fff;font-size:12px;font-weight:800;line-height:1}

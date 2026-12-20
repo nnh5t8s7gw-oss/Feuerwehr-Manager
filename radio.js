@@ -22,3 +22,8 @@ export function closingText(report){let text='Die simulierte Einsatzabarbeitung 
 
 export function radioColor(source){if(source==='Alarmierung')return 'alarm-unit';if(source.includes('Status 3')||source.includes('Status 4'))return 'status';if(source.includes('Abschluss'))return 'closing';if(source==='Einsatzleitung')return 'support';if(source.includes('Lage'))return 'situation';if(source.startsWith('Leitstelle'))return 'dispatch';return 'situation'}
 export function fmsLabel(status){if(status==='assembling')return 'FMS 2 · Personalzulauf';return 'FMS '+({ready:2,limited:2,enroute:3,onscene:4,returning:1,post:6,cleaning:6,maintenance:6,ordered:6}[status]??2)}
+
+export function radioMessages(c,d,addressLabel=''){let msgs=[{at:c.at,source:'Leitstelle · Alarmierung',text:d.name+' – '+addressLabel}];if(c.info||c.revealed)msgs.push({at:c.infoAt||c.at,source:'Leitstelle · Zusatzinformationen',text:initialText(d)});msgs.push(...(c.radio||[]));if(c.revealed&&!c.radio?.some(r=>r.source.includes('Lage')))msgs.push({at:null,source:'Einheitsführung · Lage',text:sceneText(d)});if(c.report&&!c.radio?.some(r=>r.source.includes('Abschluss')))msgs.push({at:c.finished,source:'Einsatzleitung · Abschluss',text:closingText(c.report)});return msgs.sort((a,b)=>(a.at||Infinity)-(b.at||Infinity))}
+export const messageCount=c=>radioMessages(c,{name:'',hint:'',detail:''}).length;
+export const unreadMessages=c=>Math.max(0,messageCount(c)-(c.readCount??messageCount(c)));
+export function markRead(c){c.readCount=messageCount(c)}
