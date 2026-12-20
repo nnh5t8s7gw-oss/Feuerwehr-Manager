@@ -4,13 +4,13 @@ import {readFileSync} from 'node:fs';
 import * as E from './engine.js';
 import {rooms,vehicles,H} from './data.js';
 import {roomSprites,roomSpriteStyle} from './station-graphics.js';
-import {vehicleSprites,spriteStyle,VEHICLE_ATLAS} from './vehicle-graphics.js';
+import {vehicleSprites,vehicleSpriteFor,spriteStyle,VEHICLE_ATLAS} from './vehicle-graphics.js';
 const file=n=>readFileSync(new URL(n,import.meta.url));
-test('Jeder Raumtyp und alle 17 Fahrzeugtypen haben gültige, einheitliche Bildausschnitte',()=>{
+test('Jeder Raumtyp und alle Fahrzeugtypen und Ausführungen haben gültige, einheitliche Bildausschnitte',()=>{
  assert.equal(Object.keys(roomSprites).length,rooms.length);
  for(const r of rooms){assert.ok(Number.isInteger(roomSprites[r.id]));assert.match(roomSpriteStyle(r.id),/background-position:/)}
  assert.equal(Object.keys(vehicleSprites).length,vehicles.length);
- for(const v of vehicles){const a=vehicleSprites[v.id];assert.ok(a,v.id);assert.ok(a.x>=0&&a.y>=0&&a.x+a.w<=VEHICLE_ATLAS.width&&a.y+a.h<=VEHICLE_ATLAS.height);assert.match(spriteStyle(v.id),/background-size:.*background-position:.*--sprite-ratio:/);}
+ for(const v of vehicles)for(const model of v.variants){const a=vehicleSpriteFor(model.art),atlas=a?.atlas||VEHICLE_ATLAS;assert.ok(a,v.id+' '+model.id);assert.ok(a.x>=0&&a.y>=0&&a.x+a.w<=atlas.width&&a.y+a.h<=atlas.height);const png=file(atlas.src);assert.equal(png.readUInt32BE(16),atlas.width);assert.equal(png.readUInt32BE(20),atlas.height);assert.match(spriteStyle(model.art),/background-image:.*background-size:.*background-position:.*--sprite-ratio:/);}
  const room=file('room-art.png'),vehicle=file('vehicle-art.png');assert.equal(room.readUInt32BE(16),1254);assert.equal(room.readUInt32BE(20),1254);assert.equal(vehicle.readUInt32BE(16),1122);assert.equal(vehicle.readUInt32BE(20),1402);assert.equal(vehicle[25],6,'RGBA png');
  const css=file('style.css').toString();assert.match(css,/\.floor\.graphical-floor\{grid-template-columns:repeat\(6,/);assert.match(css,/@media\(max-width:850px\)\{\.floor\.graphical-floor\{grid-template-columns:repeat\(3,/);
 });

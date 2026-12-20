@@ -41,7 +41,7 @@ test('Altspielstand behält den Alarmbetrieb und manuelle Testalarme sind in Pau
 });
 test('UI: erster Start, manuelle Aktivierung, neues Spiel aus aktivem Spielstand und fortbestehende Pause',async()=>{
  const nodes=new Map(), listeners={};let saved=null,interval;
- const node=()=>({innerHTML:'',textContent:'',className:'',classList:{add(){},remove(){},toggle(){}},clientWidth:800,clientHeight:450,open:false,showModal(){this.open=true},close(){this.open=false}});
+ const node=()=>({innerHTML:'',textContent:'',className:'',classList:{add(){},remove(){},toggle(){}},clientWidth:800,clientHeight:450,getBoundingClientRect(){return {left:0,top:0}},open:false,showModal(){this.open=true},close(){this.open=false}});
  globalThis.document={querySelector(q){if(!nodes.has(q))nodes.set(q,node());return nodes.get(q)},addEventListener(n,f){listeners[n]=f},activeElement:null};
  globalThis.localStorage={getItem(){return saved},setItem(k,v){saved=v}};
  const original=globalThis.setInterval;globalThis.setInterval=fn=>{interval=fn};
@@ -53,13 +53,12 @@ test('UI: erster Start, manuelle Aktivierung, neues Spiel aus aktivem Spielstand
   assert.match(nodes.get('#main').innerHTML,/Alarmbetrieb pausiert/);
   nodes.get('#pause').onclick();assert.equal(JSON.parse(saved).active,true);
   click('[data-page]',{page:'settings'});action(nodes.get('#main').innerHTML,'Neues Spiel');
-  assert.match(nodes.get('#modal').innerHTML,/startet pausiert/);
+  assert.match(nodes.get('#main').innerHTML,/startet pausiert/);assert.doesNotMatch(nodes.get('#main').innerHTML,/Breitengrad|Längengrad/);
   document.querySelector('#newCity').value='Teststadt';
-  document.querySelector('#newLat').value='51.645';
-  document.querySelector('#newLon').value='11.511';
-  document.querySelector('#startMode').value='new';
-  action(nodes.get('#modal').innerHTML,'Spiel neu starten');
-  assert.equal(JSON.parse(saved).active,false);assert.equal(JSON.parse(saved).city,'Teststadt');
+    document.querySelector('#startMode').value='new';
+  const map=nodes.get('#map'),e={target:{closest(){return null}},pointerId:1,clientX:440,clientY:230,type:'pointerup',preventDefault(){}};map.onpointerdown(e);map.onpointerup(e);
+  action(nodes.get('#main').innerHTML,'Spiel neu starten');
+  assert.equal(JSON.parse(saved).active,false);assert.equal(JSON.parse(saved).city,'Teststadt');assert.notDeepEqual(JSON.parse(saved).pos,[51.645,11.511]);
   assert.equal(JSON.parse(saved).calls.length,0);assert.match(nodes.get('#pause').textContent,/Pausiert/);
   interval();
   assert.equal(JSON.parse(saved).calls.length,0);

@@ -20,7 +20,7 @@ test('Alle HTML-, Manifest- und Modulreferenzen liegen im Hauptverzeichnis',()=>
   for(const match of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))check(match[1]);
   const manifest=JSON.parse(read('manifest.webmanifest'));
   [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(i=>i.src)].forEach(check);
-  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js']){
+  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js','vehicle-catalog.js','vehicle-atlases.js']){
     for(const match of read(name).matchAll(/from\s+['"](\.\/[^'"]+)['"]/g))check(match[1]);
   }
   check('./sw.js');
@@ -35,6 +35,6 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   vm.runInNewContext(read('sw.js'),sandbox);
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
-  precached.forEach(check);
-  for(const path of ['./app.js?v=0.1.11.1','./economy.js?v=0.1.11.1','./dynamics.js?v=0.1.11.1','./personnel.js?v=0.1.11.1','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.11.1','./routing.js?v=0.1.11.1','./radio.js?v=0.1.11.1','./vehicle-graphics.js?v=0.1.11.1','./locations.js?v=0.1.11.1','./data.js?v=0.1.11.1','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.11.1','./style.css?v=0.1.11.1','./room-art.png?v=0.1.11.1','./vehicle-art.png?v=0.1.11.1','./station-graphics.js?v=0.1.11.1'])assert.ok(precached.includes(path),path);
+  precached.forEach(check);for(const n of readdirSync(root).filter(n=>n.startsWith('art-')&&n.endsWith('.png')))assert.ok(precached.includes('./'+n+'?v=0.1.12'),n);
+  for(const path of ['./app.js?v=0.1.12','./economy.js?v=0.1.12','./dynamics.js?v=0.1.12','./personnel.js?v=0.1.12','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.12','./routing.js?v=0.1.12','./radio.js?v=0.1.12','./vehicle-graphics.js?v=0.1.12','./locations.js?v=0.1.12','./data.js?v=0.1.12','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.12','./style.css?v=0.1.12','./room-art.png?v=0.1.12','./vehicle-art.png?v=0.1.12','./station-graphics.js?v=0.1.12'])assert.ok(precached.includes(path),path);
 });

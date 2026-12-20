@@ -1,5 +1,5 @@
-import {D,H} from './data.js?v=0.1.11.1';
-import {mail} from './economy.js?v=0.1.11.1';
+import {D,H} from './data.js?v=0.1.12';
+import {mail} from './economy.js?v=0.1.12';
 
 // Compressed, deliberately fictional career progression: minimum time in the previous rank.
 export const ranks=[

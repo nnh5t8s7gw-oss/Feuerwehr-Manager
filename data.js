@@ -1,3 +1,4 @@
+import {expandCatalog} from './vehicle-catalog.js?v=0.1.12';
 export const H=3600000, D=24*H;
 export const VEHICLE_DELIVERY_MS=15*60000;
 export const rooms=[
@@ -28,7 +29,7 @@ export const items=[
 {id:'saege',name:'Motorkettensäge',price:550,kg:7,l:25,cat:'TH'},
 {id:'binder',name:'Ölbindemittel (Sack)',price:25,kg:10,l:15,cat:'Verbrauch'},
 {id:'schaum',name:'Schaummittel (Kanister)',price:120,kg:20,l:20,cat:'Verbrauch'}];
-export const vehicles=[
+export const vehicles=expandCatalog([
 {id:'hlf',name:'HLF 20',price:65000,seats:9,kg:1800,l:2400,water:2000,drive:'C',default:{b:8,c:8,pa:4,rohr:3,verteiler:1,rettung:1,halligan:1,kegel:4,licht:2}},
 {id:'lf',name:'LF 10',price:40000,seats:9,kg:1400,l:2000,water:1200,drive:'C',default:{b:8,c:6,pa:4,rohr:2,verteiler:1,kegel:4}},
 {id:'tsf',name:'TSF-W',price:30000,seats:6,kg:850,l:1300,water:750,drive:'C',default:{b:5,c:5,pa:2,rohr:2,pumpe:1,kegel:3}},
@@ -45,14 +46,14 @@ export const vehicles=[
 {id:'rw',name:'RW',price:70000,seats:3,kg:1800,l:2400,water:0,drive:'C',default:{rettung:1,kegel:6,licht:4,saege:1,halligan:1,trage:1}},
 {id:'anhaenger',name:'Logistikanhänger',price:7000,seats:0,kg:1000,l:1800,water:0,drive:null,default:{},trailer:true},
 {id:'wlf',name:'WLF',price:50000,seats:3,kg:4500,l:5000,water:0,drive:'C',default:{}},
-{id:'ab',name:'Abrollbehälter Logistik',price:12000,seats:0,kg:3000,l:5000,water:0,drive:null,default:{},trailer:true}];
+{id:'ab',name:'Abrollbehälter Logistik',price:12000,seats:0,kg:3000,l:5000,water:0,drive:null,default:{},trailer:true}]);
 export const courses=[
 ['TM','Truppmann',2,'main',[]],['TF','Truppführer',2,'main',['TM']],['SF','Sprechfunker',2,'main',['TM']],['AGT','Atemschutzgeräteträger',2,'ftz',['TM']],['MA','Maschinist',2,'ftz',['TM']],['TH','Technische Hilfeleistung',2,'both',['TM']],['GF','Gruppenführer',3,'land',['TF','SF']],['ZF','Zugführer',4,'land',['GF']],['VF','Verbandsführer',5,'land',['ZF']],['JW','Jugendfeuerwehrwart',2,'land',['TM']],['GW','Gerätewart',2,'both',['TM']],['AGW','Atemschutzgerätewart',2,'ftz',['AGT']],['AL','Ausbildungslehre',3,'land',['GF']],...['TM','SF','AGT','MA','TH'].map(q=>['A_'+q,'Kreisausbilder '+q,2,'land',['AL',q]]),['VEG','Vegetationsbrandbekämpfung',2,'ftz',['TM']],['EV','Elektrofahrzeugbrand',2,'ftz',['TM']]
 ].map(([id,name,days,place,req])=>({id,name,days,place,req}));
-const ladder={label:'Drehleiter',types:['dl']};
-const command={label:'Einsatzleitwagen',types:['elw','kdow']};
-const rescue={label:'Rüstwagen / Hilfeleistungslöschfahrzeug',types:['rw','hlf','hlf10']};
-const heavyRescue={label:'Rüstwagen',types:['rw']};
+const ladder={label:'Drehleiter',types:vehicles.filter(v=>v.category==='ladder').map(v=>v.id)};
+const command={label:'Einsatzleitwagen',types:['elw','kdow','elw2','elwst']};
+const rescue={label:'Rüstwagen / Hilfeleistungslöschfahrzeug',types:['rw','rw1','rw2','w50-lfrw','lf1612','lf24','hlf','hlf10']};
+const heavyRescue={label:'Rüstwagen',types:['rw','rw1','rw2']};
 export const incidents=[
 {id:'b1',name:'F01 · Kleinbrand',hint:'Rauchentwicklung im Freien.',detail:'Kleinbrand im Freien. Brandbekämpfung erforderlich.',minutes:30,crew:3,need:{c:2,rohr:1},water:300,quals:['TM']},
 {id:'b2',name:'F02 · Unklare Rauchentwicklung',hint:'Anwohner melden Rauch aus einem Gebäude.',detail:'Brand in einem Nebengebäude.',minutes:65,crew:6,need:{b:4,c:4,pa:2,rohr:2,verteiler:1},water:1000,quals:['AGT','GF']},

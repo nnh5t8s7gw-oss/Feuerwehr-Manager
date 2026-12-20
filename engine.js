@@ -1,10 +1,11 @@
-import * as P from './personnel.js?v=0.1.11.1';
-import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.11.1';
-import * as F from './economy.js?v=0.1.11.1';
-import {chooseLocation,canLocate} from './locations.js?v=0.1.11.1';
-import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.11.1';
-import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.11.1';
-import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.11.1';
+import {variantFor} from './vehicle-catalog.js?v=0.1.12';
+import * as P from './personnel.js?v=0.1.12';
+import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.12';
+import * as F from './economy.js?v=0.1.12';
+import {chooseLocation,canLocate} from './locations.js?v=0.1.12';
+import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.12';
+import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.12';
+import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.12';
 export const id=()=>Math.random().toString(36).slice(2,10);
 export const pick=a=>a[Math.floor(Math.random()*a.length)];
 export const lookup=(a,k)=>a.find(x=>x.id===k);
@@ -15,6 +16,7 @@ export const vdef=v=>lookup(vehicles,v.type);
 export const capacity=(st,r)=>st.rooms.filter(x=>x.type===r||r==='lager'&&x.type==='lagerGross').reduce((n,x)=>n+(lookup(rooms,x.type)?.cap||1),0);
 export const members=(s,k)=>s.people.filter(p=>p.station===k);
 export const fleet=(s,k)=>s.vehicles.filter(v=>v.station===k);
+export const orderedRooms=st=>st.rooms.slice().sort((a,b)=>{const order=['halle','spind','schule','hof','lager','lagerGross','kleider','funk','buero','werkstatt','schlauch','as','wasch','sozial','jugend'];return order.indexOf(a.type)-order.indexOf(b.type)||a.y-b.y||a.x-b.x});
 export const garageRooms=st=>st.rooms.filter(r=>r.type==='halle').slice().sort((a,b)=>a.y-b.y||a.x-b.x||a.id.localeCompare(b.id));
 export function syncGarageSlots(s){
  for(const st of s.stations){
@@ -55,6 +57,7 @@ export function migrateGame(s){
  P.initPersonnel(s);
  // Older saves have already entered normal play. No extra start alarm on each reload.
  s.initialAlarmPending??=false;
+ for(const v of s.vehicles){v.variant??='standard';v.source??='legacy';v.chassis??=variantFor(vdef(v),v.variant)?.chassis;v.boughtPrice??=vdef(v)?.price||0;}
  syncGarageSlots(s);
  return s;
 }
@@ -89,18 +92,42 @@ export function startupAlarm(s,session,wallNow=Date.now()){if(session.done||!s.a
 export function createGame(city='Hettstedt',pos=locs.Hettstedt,mode='takeover'){
  let s={version:1,city,pos:[...pos],zoom:13,offset:0,money:F.START_CAPITAL[mode]??F.START_CAPITAL.takeover,active:false,initialAlarmPending:true,stations:[],people:[],vehicles:[],applications:[],training:[],calls:[],aao:{},alarmMode:'manual',crewMode:'auto',log:[],nextCall:Date.now()+20*60000,nextApplicant:Date.now()+D,applicantDaily:true,lastTick:Date.now(),external:true};
  let st=newStation(s,'Hauptwehr '+city,'main',pos);
- if(mode==='takeover'){st.rooms=['halle','halle','spind','spind','schule','hof','lager','kleider','buero','funk','werkstatt','schlauch','as'].map((type,i)=>({id:id(),type,x:i%5,y:Math.floor(i/5)}));st.stock={psa:8,b:12,c:10,pa:4,rohr:3,kegel:8,binder:5,trage:1};for(let i=0;i<15;i++){let p=person(st,true,i);if(i<9){p.home=[st.pos[0]+(Math.random()-.5)*.008,st.pos[1]+(Math.random()-.5)*.008];p.work=[...p.home];p.release=true;}s.people.push(p);}let v=makeVehicle(st,'hlf',true);v.condition=68;s.vehicles.push(v);s.aao.b1=[v.id];s.aao.b2=[v.id];}else{equipStation(s,st);s.applications.push(person(st,false,0),person(st,true,1),person(st,true,3));}
+ if(mode==='takeover'||mode==='takeover-old'){st.rooms=['halle','halle','spind','spind','schule','hof','lager','kleider','buero','funk','werkstatt','schlauch','as'].map((type,i)=>({id:id(),type,x:i%5,y:Math.floor(i/5)}));st.stock={psa:8,b:12,c:10,pa:4,rohr:3,kegel:8,binder:5,trage:1};for(let i=0;i<15;i++){let p=person(st,true,i);if(i<9){p.home=[st.pos[0]+(Math.random()-.5)*.008,st.pos[1]+(Math.random()-.5)*.008];p.work=[...p.home];p.release=true;}s.people.push(p);}let v=makeVehicle(st,'hlf',true);v.condition=68;s.vehicles.push(v);s.aao.b1=[v.id];s.aao.b2=[v.id];
+ if(mode==='takeover-old'){s.vehicles=[];const a=makeVehicle(st,'w50-tlf16',true),b=makeVehicle(st,'barkas-klf',true);a.condition=54;b.condition=64;a.source=b.source='inherited';a.boughtPrice=b.boughtPrice=0;a.load.pa=1;b.load.c=3;s.vehicles.push(a,b);s.aao.b1=[a.id];s.aao.b2=[a.id,b.id];}else{v.source='inherited';v.boughtPrice=0;}
+ }else{equipStation(s,st);s.applications.push(person(st,false,0),person(st,true,1),person(st,true,3));}
  F.initEconomy(s);P.initPersonnel(s);syncGarageSlots(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;
 }
 export function addRoom(s,st,type,x,y){let r=lookup(rooms,type);if(!r||r.main&&st.type==='local')throw Error('Hier nicht verfügbar.');if(st.rooms.some(r=>r.x===x&&r.y===y))throw Error('Feld bereits belegt.');F.purchaseCost(s,r.price,'Gebäude',st.name+' · '+r.name,'room');st.rooms.push({id:id(),type,x,y});if(type==='halle')syncGarageSlots(s);}
-export function makeVehicle(st,type,loaded=false){let d=lookup(vehicles,type);return {id:id(),type,station:st.id,name:d.name,load:loaded?{...d.default}:{},status:'ready',until:0,condition:100,min:Math.min(d.seats, d.seats>=6?6:d.seats),wait:5,requireAGT:false,crew:[],call:null,dirty:{},water:d.water}}
+export function makeVehicle(st,type,loaded=false,variant='standard'){let d=lookup(vehicles,type),model=variantFor(d,variant);return {id:id(),type,variant:model.id,chassis:model.chassis,source:'new',boughtPrice:d.price,station:st.id,name:d.name,load:loaded?{...d.default}:{},status:'ready',until:0,condition:100,min:Math.min(d.seats, d.seats>=6?6:d.seats),wait:5,requireAGT:false,crew:[],call:null,dirty:{},water:d.water}}
 export function renameVehicle(s,v,name){name=String(name??'').trim();if(!name||name.length>80)throw Error('Bitte einen Funkrufnamen mit 1–80 Zeichen eingeben.');if(!s.vehicles.includes(v))throw Error('Fahrzeug nicht gefunden.');v.name=name;return v;}
-export function buyVehicle(s,st,type,loaded=true,used=false){
- let d=lookup(vehicles,type);if(!d)throw Error('Unbekannter Fahrzeugtyp.');if(st.type==='ftz'&&d.seats>0)throw Error('Einsatzfahrzeuge an einer Feuerwache stationieren.');
- if(fleet(s,st.id).length>=capacity(st,'halle'))throw Error('Kein freier Stellplatz.');
- F.purchaseCost(s,used?F.usedPrice(d):d.price,'Fahrzeuge',(used?'Gebraucht: ':'Neufahrzeug: ')+d.name+' · '+st.name,'vehicle');
- let v=makeVehicle(st,type,true);if(used)v.condition=55+Math.floor(Math.random()*21);v.status='ordered';v.until=time(s)+VEHICLE_DELIVERY_MS;s.vehicles.push(v);syncGarageSlots(s);log(s,d.name+' bestellt.');return v;
+// Offers are stored in the save, so refreshing the browser cannot reroll prices or condition.
+export function usedOffers(s,at=time(s)){
+ const day=Math.floor(at/D);
+ if(s.vehicleMarket?.day===day&&Array.isArray(s.vehicleMarket.offers))return s.vehicleMarket.offers;
+ const all=vehicles.flatMap(d=>d.variants.map(v=>({d,v})));
+ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const offers=['ddr','old','modern'].flatMap(era=>shuffle(all.filter(o=>o.v.era===era)).slice(0,era==='modern'?18:8)).map(({d,v})=>{
+ const condition= v.era==='ddr'?35+Math.floor(Math.random()*31):v.era==='old'?45+Math.floor(Math.random()*31):60+Math.floor(Math.random()*26);
+ const price=Math.max(1000,Math.round(d.price*(.30+condition/200)/100)*100);
+ return {id:id(),type:d.id,variant:v.id,condition,price,sold:false};
+ });
+ s.vehicleMarket={day,offers};return offers;
 }
+export function buyVehicle(s,st,type,loaded=true,used=false,variant='standard',offer=null){
+ let d=lookup(vehicles,type);if(!d)throw Error('Unbekannter Fahrzeugtyp.');
+ const model=d.variants.find(x=>x.id===variant);if(!model)throw Error('Unbekanntes Fahrgestell.');
+ if(!used&&model.era!=='modern')throw Error('Historische Fahrzeuge sind nur gebraucht verfügbar.');
+ if(st.type==='ftz'&&d.seats>0)throw Error('Einsatzfahrzeuge an einer Feuerwache stationieren.');
+ if(fleet(s,st.id).length>=capacity(st,'halle'))throw Error('Kein freier Stellplatz.');
+ if(offer&&(!used||!usedOffers(s).includes(offer)||offer.sold||offer.type!==type||offer.variant!==variant))throw Error('Dieses Angebot ist nicht mehr verfügbar.');
+ const price=offer?.price??(used?F.usedPrice(d):d.price);
+ F.purchaseCost(s,price,'Fahrzeuge',(used?'Gebraucht: ':'Neufahrzeug: ')+d.name+' · '+model.chassis+' · '+st.name,'vehicle');
+ let v=makeVehicle(st,type,loaded,variant);v.source=used?'used':'new';v.boughtPrice=price;
+ if(used)v.condition=offer?.condition??(55+Math.floor(Math.random()*21));
+ if(offer)offer.sold=true;
+ v.status='ordered';v.until=time(s)+VEHICLE_DELIVERY_MS;s.vehicles.push(v);syncGarageSlots(s);log(s,d.name+' bestellt.');return v;
+}
+export function buyUsedOffer(s,st,offerId){const offer=usedOffers(s).find(o=>o.id===offerId&&!o.sold);if(!offer)throw Error('Angebot nicht mehr verfügbar.');return buyVehicle(s,st,offer.type,true,true,offer.variant,offer);}
 export function sellVehicle(s,v){
  if(!s.vehicles.includes(v)||!['ready','limited'].includes(v.status)||v.call||v.crew.length)throw Error('Nur freie, gelieferte Fahrzeuge können verkauft werden.');
  const n=F.salePrice(v);F.book(s,n,'Fahrzeugverkauf',v.name+' verkauft');s.vehicles=s.vehicles.filter(x=>x!==v);for(const k in s.aao)s.aao[k]=s.aao[k].filter(x=>x!==v.id);log(s,v.name+' verkauft.');
@@ -270,7 +297,7 @@ export function finish(s,c,at){
     if(['binder','schaum'].includes(k)){v.pending??={};v.pending[k]=(v.pending[k]||0)+used;}else{v.dirty[k]=(v.dirty[k]||0)+used;}
    }
    const usedWater=Math.min(v.water,waterRemaining);v.water-=usedWater;waterRemaining-=usedWater;c.report.waterUsed+=usedWater;
-   v.condition=Math.max(10,v.condition-2);
+   v.condition=Math.max(10,v.condition-(variantFor(vdef(v),v.variant)?.era==='ddr'?4:variantFor(vdef(v),v.variant)?.era==='old'?3:2));
    for(const k of v.crew){const p=s.people.find(p=>p.id===k);if(p)p.experience++;}
   }
  }

@@ -1,6 +1,6 @@
 {
   "name": "einsatzbereit-alpha",
-  "version": "0.1.11-graphics.1",
+  "version": "0.1.12",
   "private": true,
   "type": "module",
   "scripts": {

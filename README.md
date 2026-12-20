@@ -233,3 +233,18 @@ engine.js: unabhängige Spiellogik, Zeitmodell, Ressourcen und Einsatzsimulation
 app.js: deutschsprachige responsive Oberfläche, Ansicht- und Eingabehandling, Spielstand.
 style.css: Layout und Design; sw.js und manifest.webmanifest: PWA.
 Tests: `npm test` (Node.js 18+). Kein npm install erforderlich.
+
+## Alpha 0.1.12 – Fahrzeugkatalog und Fahrzeugmärkte
+
+**Update:** ZIP vollständig entpacken und alle Dateien auf der bisherigen GitHub-Pages-Ebene ersetzen/hinzufügen. Kein zusätzlicher Unterordner. Die lokale Speicherkennung bleibt unverändert. Vor Updates immer Spielstand im Menü Spielstand & Test exportieren. Der neue Service Worker wird automatisch aktualisiert.
+
+- 96 Fahrzeug- und Ausrüstungstypen, 113 eigenständige grafische Ausführungen (inklusive vorhandener 17 Fahrzeugtypen). DDR-Fahrzeuge auf Barkas, Robur, IFA W50/L60 und S4000-1; ältere Lösch- und Tanklöschfahrzeuge; moderne Fahrzeuge; Spezialfahrzeuge; Anhänger und Abrollbehälter.
+- Katalogdaten: Kategorie, Generation, Fahrgestell, Sitzplätze, Löschwasservorrat, Zuladung, Grundbeladung, fiktive Alpha-Preise. Moderne Varianten können im Neufahrzeugmarkt ausgewählt werden.
+- Fahrzeughalle und Fuhrpark verwenden dieselbe Grafik für die tatsächlich gespeicherte Fahrzeugausführung. 10 zusätzliche transparente Bildatlanten werden mitgeliefert und offline zwischengespeichert. Bildmaterial ist KI-generiert und modellorientiert, keine exakt geprüfte technische Wiedergabe einzelner Originalfahrzeuge.
+- Gebrauchtmarkt: 34 täglich wechselnde Einzelangebote aus DDR-, älteren und modernen Generationen. Der Markt wird mit Preis, Zustand und Verkaufsstatus gespeichert; Neuladen erzeugt keine neuen Angebote. Gebrauchtmarktpreise hängen vom Zustand ab. Ältere Fahrzeugtypen sind nicht als Neufahrzeug zu beschaffen.
+- Altbestand: bei neuem Spiel Wahl zwischen zwei übernommenen historischen Fahrzeugen (W50 TLF 16, Barkas KLF-TS 8), bisheriger Übernahme mit HLF 20 oder Neugründung. Übernommene Fahrzeuge besitzen sichtbaren Zustand und reduzierte Grundbeladung. Bestehende Spielstände bleiben erhalten; neue Felder werden ergänzt. Ältere Fahrzeuge haben höhere Betriebskosten und Verschleiß.
+- Beim neuen Spiel freie Auswahl des Standorts durch Antippen der Karte. Ortssuche online; die Karte bleibt manuell verschiebbar. Keine Eingabe von Längen- oder Breitengraden nötig. Erst endgültige Bestätigung ersetzt den Spielstand; Alarmbetrieb bleibt pausiert.
+- Gruppierte Kachelansicht: zuerst Fahrzeughallen, anschließend nach Raumtyp geordnete Räume, freie Bauflächen am Ende. Raum-IDs, gespeicherte Koordinaten und Stellplatzzuordnung bleiben unverändert.
+- Einsatzkatalog unverändert, aber bisherige Fahrzeuganforderungen erkennen weitere Drehleitern, Rüst- und Führungsfahrzeuge an. Neue Anhänger und Abrollbehälter sind kaufbar, beladbar und in Stellplätzen darstellbar. Zugfahrzeug-/Wechsellader-Kopplung sowie neue spezialisierte Einsätze und weitere Ausrüstungs-/Lehrgangstypen folgen später.
+- Lieferzeit bleibt 15 Spielminuten. Preise und technische Werte sind Spielbalancing und vorläufig; keine verbindlichen Marktpreise oder Normdaten.
+- Tests: npm test, 90 automatisierte Prüfungen einschließlich der neuen Fahrzeugmärkte, Grafiken, Migration, Einsatzanforderungen und Startkarte. Ein Live-Test auf iOS/GitHub Pages bleibt ausstehend.

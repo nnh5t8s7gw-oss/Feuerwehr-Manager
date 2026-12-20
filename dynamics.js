@@ -1,4 +1,4 @@
-import {incidents} from './data.js?v=0.1.11.1';
+import {incidents} from './data.js?v=0.1.12';
 export const OUTCOMES=['confirmed','minor','escalated','false'];
 export const OUTCOME_LABELS={confirmed:'Meldung bestätigt',minor:'Geringere Lage',escalated:'Lage verschärft',false:'Fehlalarm',cancelled:'Einsatzabbruch'};
 const lookup=k=>incidents.find(d=>d.id===k);
