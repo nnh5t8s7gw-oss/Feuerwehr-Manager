@@ -8,22 +8,44 @@ const briefing={
  ev:'Ein brennendes Fahrzeug wurde gemeldet. Weitere Angaben zum Fahrzeug und zum Ausmaß der Lage liegen derzeit nicht gesichert vor.'};
 const clarified={
  b1:'Bei der Erkundung wurde ein Kleinbrand im Freien festgestellt. Die eingesetzten Kräfte übernehmen die Brandbekämpfung.',
- b2:'Die Erkundung bestätigt einen Brand in einem Nebengebäude. Die Einheitsführung bewertet die vorhandenen Kräfte und Mittel für die Brandbekämpfung.',
+ b2:'Die Erkundung bestätigt einen Brand in einem Nebengebäude. Die Einsatzleitung bewertet die vorhandenen Kräfte und Mittel für die Brandbekämpfung.',
  th1:'Die Einsatzkräfte bestätigen Betriebsmittel auf der Fahrbahn. Die Beseitigung der Gefahr und die Absicherung werden eingeleitet.',
- th2:'Die Erkundung ergibt einen Bedarf an technischer Rettung. Die Einsatzführung stimmt die erforderlichen Maßnahmen mit den verfügbaren Kräften ab.',
+ th2:'Die Erkundung ergibt einen Bedarf an technischer Rettung. Die Einsatzleitung stimmt die erforderlichen Maßnahmen mit den verfügbaren Kräften ab.',
  rd:'Der Rettungsdienst benötigt Unterstützung beim Transport des Patienten aus dem Gebäude. Die Kräfte bereiten die Tragehilfe vor.',
  veg:'Ein Flächenbrand mit Ausbreitungsgefahr wurde festgestellt. Die Kräfte prüfen ihre Möglichkeiten zur Eindämmung.',
  ev:'Bei der Erkundung wurde ein betroffenes Elektrofahrzeug festgestellt. Die vorhandene Spezialqualifikation und Ausrüstung werden in der Lagebeurteilung berücksichtigt.'};
+const variants={
+ b1:[
+ 'Bei der Erkundung wird ein brennender Abfallcontainer festgestellt. Die nähere Umgebung wird kontrolliert und die Brandbekämpfung eingeleitet.',
+ 'Eine Mülltonne steht in Brand. Eine Ausbreitung auf die Umgebung ist bislang nicht festzustellen. Die Brandbekämpfung beginnt.',
+ 'Ein Busch steht in Brand. Die Einsatzleitung prüft die nähere Vegetation auf eine mögliche Ausbreitung.',
+ 'Eine kleine Ansammlung von Unrat brennt im Freien. Die Kräfte leiten die Brandbekämpfung ein.'
+ ],
+ b2:['Die Erkundung bestätigt einen Brand in einem Nebengebäude. Die Einsatzleitung beurteilt den Kräfte- und Materialbedarf.','In einem rückwärtigen Gebäudeteil wird eine Rauchentwicklung mit Brand festgestellt. Die Lage wird erkundet und die Ausbreitung überprüft.'],
+ container:['Ein Müllcontainer steht in Brand. Die Umgebung wird auf eine mögliche Brandausbreitung kontrolliert.','Ein größerer Abfallbehälter brennt. Die Einsatzleitung prüft benachbarte Gegenstände auf eine Gefährdung.'],
+ pkw:['Ein abgestellter Pkw brennt. Die Einsatzstelle wird abgesichert.','Ein konventioneller Pkw brennt im Bereich des Motorraums. Die Einsatzkräfte sichern die Einsatzstelle ab.'],
+ flaeche:['Eine begrenzte Grasfläche brennt. Die Kräfte prüfen die umliegende Vegetation.','Auf einer Freifläche brennen mehrere kleine Bereiche trockener Vegetation. Die Lage wird fortlaufend beurteilt.'],
+ rauchmelder:['Bei der Kontrolle ist kein offener Brand erkennbar. Ein Rauchmelder hat ausgelöst; die Räume werden kontrolliert.','Der Rauchmelder ist zu hören. Die Erkundung ergibt zunächst keinen Hinweis auf einen Brand.'],
+ bma:['Die Brandmeldeanlage hat ausgelöst. Die gemeldete Auslösestelle wird überprüft, ohne dass ein Brand festgestellt wird.','Die Einsatzkräfte kontrollieren den betroffenen Meldebereich. Ein Brand ist bei der Erkundung nicht festzustellen.'],
+ th1:['Auf der Fahrbahn befinden sich ausgelaufene Betriebsmittel. Die Einsatzkräfte prüfen die Ausdehnung und sichern die Stelle.','Mehrere kleine Ölverunreinigungen werden im Straßenverlauf festgestellt. Die Gefahrenstelle wird gesichert.'],
+ th2:['Die Erkundung bestätigt einen Verkehrsunfall mit notwendiger technischer Rettung. Die Einsatzleitung stimmt sich mit dem Rettungsdienst ab.','Nach einem Verkehrsunfall wird technische Hilfe für die Rettung benötigt. Die Einsatzstelle wird gesichert.'],
+ rd:['Der Rettungsdienst benötigt Unterstützung beim Transport eines Patienten über ein Treppenhaus.','Die örtlichen Gegebenheiten erschweren den Patiententransport. Die Feuerwehr unterstützt den Rettungsdienst vor Ort.']
+};
+export function chooseScene(type,kind,random=Math.random){
+ let v=variants[type];if(!v)return null;
+ if(type==='b1'&&kind==='field')v=v.slice(2);
+ return v[Math.min(v.length-1,Math.floor(random()*v.length))];
+}
 export const initialText=(d)=>briefing[d.id]||d.hint;
-export const sceneText=(d)=>clarified[d.id]||d.detail;
+export const sceneText=(d,c)=>c?.scene||clarified[d.id]||d.detail;
 export function radioEvent(c,at,source,text){(c.radio??=[]).push({at,source,text})}
-export function arrivalText(v,a,d){let text=sceneText(d)+' Derzeit stehen '+a.crew+' eigene Einsatzkräfte und '+a.vs.length+' Fahrzeuge vor Ort zur Verfügung.';if(a.missing.length)text+=' Benötigte Ausrüstung fehlt teilweise: '+a.missing.join('; ')+'.';if(a.qmiss.length)text+=' Folgende Qualifikationen fehlen: '+a.qmiss.join(', ')+'.';if(a.deficit===0)text+=' Der erforderliche Kräfte- und Materialbedarf ist gedeckt.';return text}
+export function arrivalText(v,a,d,c){let text=sceneText(d,c)+' Derzeit stehen '+a.crew+' eigene Einsatzkräfte und '+a.vs.length+' Fahrzeuge vor Ort zur Verfügung.';if(a.missing.length)text+=' Benötigte Ausrüstung fehlt teilweise: '+a.missing.join('; ')+'.';if(a.qmiss.length)text+=' Folgende Qualifikationen fehlen: '+a.qmiss.join(', ')+'.';if(a.deficit===0)text+=' Der erforderliche Kräfte- und Materialbedarf ist gedeckt.';return text}
 export function closingText(report){let text='Die simulierte Einsatzabarbeitung ist beendet. Eingesetzte Fahrzeuge treten die Rückfahrt an; Material und Gerät sind anschließend nachzubereiten.';if(report.missing.length||report.qmiss.length)text+=' Die im Bericht aufgeführten Defizite werden für die Nachbesprechung dokumentiert.';if(report.injured)text+=' Eine eigene Einsatzkraft fällt aufgrund einer Verletzung vorübergehend aus.';return text}
 
 export function radioColor(source){if(source==='Alarmierung')return 'alarm-unit';if(source.includes('Status 3')||source.includes('Status 4'))return 'status';if(source.includes('Abschluss'))return 'closing';if(source==='Einsatzleitung')return 'support';if(source.includes('Lage'))return 'situation';if(source.startsWith('Leitstelle'))return 'dispatch';return 'situation'}
 export function fmsLabel(status){if(status==='assembling')return 'FMS 2 · Personalzulauf';return 'FMS '+({ready:2,limited:2,enroute:3,onscene:4,returning:1,post:6,cleaning:6,maintenance:6,ordered:6}[status]??2)}
 
-export function radioMessages(c,d,addressLabel=''){let msgs=[{at:c.at,source:'Leitstelle · Alarmierung',text:d.name+' – '+addressLabel}];if(c.info||c.revealed)msgs.push({at:c.infoAt||c.at,source:'Leitstelle · Zusatzinformationen',text:initialText(d)});msgs.push(...(c.radio||[]));if(c.revealed&&!c.radio?.some(r=>r.source.includes('Lage')))msgs.push({at:null,source:'Einheitsführung · Lage',text:sceneText(d)});if(c.report&&!c.radio?.some(r=>r.source.includes('Abschluss')))msgs.push({at:c.finished,source:'Einsatzleitung · Abschluss',text:closingText(c.report)});return msgs.sort((a,b)=>(a.at||Infinity)-(b.at||Infinity))}
+export function radioMessages(c,d,addressLabel=''){let msgs=[{at:c.at,source:'Leitstelle · Alarmierung',text:d.name+' – '+addressLabel}];if(c.info||c.revealed)msgs.push({at:c.infoAt||c.at,source:'Leitstelle · Zusatzinformationen',text:initialText(d)});msgs.push(...(c.radio||[]).map(r=>({...r,source:r.source.replace(/Einheitsführung|Einsatzführung/g,'Einsatzleitung')})));if(c.revealed&&!c.radio?.some(r=>r.source.includes('Lage')))msgs.push({at:null,source:'Einsatzleitung · Lage',text:sceneText(d,c)});if(c.report&&!c.radio?.some(r=>r.source.includes('Abschluss')))msgs.push({at:c.finished,source:'Einsatzleitung · Abschluss',text:closingText(c.report)});return msgs.sort((a,b)=>(a.at||Infinity)-(b.at||Infinity))}
 export const messageCount=c=>radioMessages(c,{name:'',hint:'',detail:''}).length;
 export const unreadMessages=c=>Math.max(0,messageCount(c)-(c.readCount??messageCount(c)));
 export function markRead(c){c.readCount=messageCount(c)}

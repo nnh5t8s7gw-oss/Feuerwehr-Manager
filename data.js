@@ -1,13 +1,14 @@
 export const H=3600000, D=24*H;
 export const rooms=[
-{id:'halle',name:'Fahrzeughalle',price:18000,cap:1,unit:'Stellplatz'},
-{id:'spind',name:'Umkleide',price:4000,cap:10,unit:'Spinde'},
-{id:'schule',name:'Schulungsraum',price:7000},{id:'hof',name:'Übungshof',price:5000},
-{id:'lager',name:'Materiallager',price:6000,cap:100,unit:'Lagereinheiten'},
-{id:'kleider',name:'Kleiderkammer',price:4000},
-{id:'as',name:'Atemschutzwerkstatt',price:14000,main:true},{id:'schlauch',name:'Schlauchwerkstatt',price:9000,main:true},
-{id:'werkstatt',name:'Fahrzeugwerkstatt',price:12000,main:true},{id:'wasch',name:'Waschhalle',price:7000,main:true},
-{id:'sozial',name:'Sozialraum',price:3000},{id:'jugend',name:'Jugendraum',price:6000},{id:'funk',name:'Funkraum',price:3500},{id:'buero',name:'Büro',price:3000}];
+{id:'halle',name:'Fahrzeughalle',price:10000,cap:1,unit:'Stellplatz'},
+{id:'spind',name:'Umkleide',price:5000,cap:10,unit:'Spinde'},
+{id:'schule',name:'Schulungsraum',price:7500},{id:'hof',name:'Übungshof',price:5000},
+{id:'lager',name:'Kleines Materiallager',price:5000,cap:100,unit:'Lagereinheiten'},
+{id:'lagerGross',name:'Großes Materiallager',price:12500,cap:300,unit:'Lagereinheiten'},
+{id:'kleider',name:'Kleiderkammer',price:5000},
+{id:'as',name:'Atemschutzwerkstatt',price:25000,main:true},{id:'schlauch',name:'Schlauchwerkstatt',price:20000,main:true},
+{id:'werkstatt',name:'Fahrzeugwerkstatt',price:30000,main:true},{id:'wasch',name:'Waschhalle',price:15000,main:true},
+{id:'sozial',name:'Sozialraum',price:5000},{id:'jugend',name:'Jugendraum',price:7500},{id:'funk',name:'Funkraum',price:7500},{id:'buero',name:'Büro',price:3000}];
 export const items=[
 {id:'psa',name:'Persönliche Schutzausrüstung',price:900,kg:8,l:20,cat:'Bekleidung'},
 {id:'b',name:'B-Druckschlauch (20 m)',price:130,kg:10,l:18,cat:'Wasser'},
@@ -27,16 +28,22 @@ export const items=[
 {id:'binder',name:'Ölbindemittel (Sack)',price:25,kg:10,l:15,cat:'Verbrauch'},
 {id:'schaum',name:'Schaummittel (Kanister)',price:120,kg:20,l:20,cat:'Verbrauch'}];
 export const vehicles=[
-{id:'hlf',name:'HLF 20',price:85000,seats:9,kg:1800,l:2400,water:2000,drive:'C',default:{b:8,c:8,pa:4,rohr:3,verteiler:1,rettung:1,halligan:1,kegel:4,licht:2}},
-{id:'lf',name:'LF 10',price:58000,seats:9,kg:1400,l:2000,water:1200,drive:'C',default:{b:8,c:6,pa:4,rohr:2,verteiler:1,kegel:4}},
-{id:'tsf',name:'TSF-W',price:32000,seats:6,kg:850,l:1300,water:750,drive:'C',default:{b:5,c:5,pa:2,rohr:2,pumpe:1,kegel:3}},
-{id:'dl',name:'DLA(K) 23/12',price:115000,seats:3,kg:400,l:800,water:0,drive:'C',default:{halligan:1,axt:1,trage:1,sprung:1,kegel:4,licht:2}},
-{id:'tlf',name:'TLF 4000',price:72000,seats:3,kg:900,l:1300,water:4000,drive:'C',default:{b:4,c:4,rohr:2,pa:2}},
-{id:'gwl',name:'GW-L 2',price:45000,seats:6,kg:3000,l:5000,water:0,drive:'C',default:{}},
-{id:'mtw',name:'MTW',price:18000,seats:9,kg:500,l:600,water:0,drive:'B',default:{}},
-{id:'elw',name:'ELW 1',price:28000,seats:4,kg:350,l:500,water:0,drive:'B',default:{licht:2}},
+{id:'hlf',name:'HLF 20',price:65000,seats:9,kg:1800,l:2400,water:2000,drive:'C',default:{b:8,c:8,pa:4,rohr:3,verteiler:1,rettung:1,halligan:1,kegel:4,licht:2}},
+{id:'lf',name:'LF 10',price:40000,seats:9,kg:1400,l:2000,water:1200,drive:'C',default:{b:8,c:6,pa:4,rohr:2,verteiler:1,kegel:4}},
+{id:'tsf',name:'TSF-W',price:30000,seats:6,kg:850,l:1300,water:750,drive:'C',default:{b:5,c:5,pa:2,rohr:2,pumpe:1,kegel:3}},
+{id:'dl',name:'DLA(K) 23/12',price:90000,seats:3,kg:400,l:800,water:0,drive:'C',default:{halligan:1,axt:1,trage:1,sprung:1,kegel:4,licht:2}},
+{id:'tlf',name:'TLF 4000',price:55000,seats:3,kg:900,l:1300,water:4000,drive:'C',default:{b:4,c:4,rohr:2,pa:2}},
+{id:'gwl',name:'GW-L 2',price:35000,seats:6,kg:3000,l:5000,water:0,drive:'C',default:{}},
+{id:'mtw',name:'MTW',price:10000,seats:9,kg:500,l:600,water:0,drive:'B',default:{}},
+{id:'elw',name:'ELW 1',price:15000,seats:4,kg:350,l:500,water:0,drive:'B',default:{licht:2}},
+{id:'kdow',name:'KdoW',price:7500,seats:3,kg:200,l:400,water:0,drive:'B',default:{licht:1}},
+{id:'tsf0',name:'TSF',price:20000,seats:6,kg:850,l:1300,water:0,drive:'C',default:{b:5,c:5,pa:2,rohr:2,pumpe:1,kegel:3}},
+{id:'lf20',name:'LF 20',price:55000,seats:9,kg:1600,l:2200,water:2000,drive:'C',default:{b:10,c:8,pa:4,rohr:3,verteiler:1,kegel:4}},
+{id:'hlf10',name:'HLF 10',price:50000,seats:9,kg:1600,l:2200,water:1200,drive:'C',default:{b:8,c:6,pa:4,rohr:2,verteiler:1,rettung:1,halligan:1,kegel:4,licht:2}},
+{id:'tlf3000',name:'TLF 3000',price:45000,seats:3,kg:900,l:1300,water:3000,drive:'C',default:{b:4,c:4,rohr:2,pa:2}},
+{id:'rw',name:'RW',price:70000,seats:3,kg:1800,l:2400,water:0,drive:'C',default:{rettung:1,kegel:6,licht:4,saege:1,halligan:1,trage:1}},
 {id:'anhaenger',name:'Logistikanhänger',price:7000,seats:0,kg:1000,l:1800,water:0,drive:null,default:{},trailer:true},
-{id:'wlf',name:'WLF',price:65000,seats:3,kg:4500,l:5000,water:0,drive:'C',default:{}},
+{id:'wlf',name:'WLF',price:50000,seats:3,kg:4500,l:5000,water:0,drive:'C',default:{}},
 {id:'ab',name:'Abrollbehälter Logistik',price:12000,seats:0,kg:3000,l:5000,water:0,drive:null,default:{},trailer:true}];
 export const courses=[
 ['TM','Truppmann',2,'main',[]],['TF','Truppführer',2,'main',['TM']],['SF','Sprechfunker',2,'main',['TM']],['AGT','Atemschutzgeräteträger',2,'ftz',['TM']],['MA','Maschinist',2,'ftz',['TM']],['TH','Technische Hilfeleistung',2,'both',['TM']],['GF','Gruppenführer',3,'land',['TF','SF']],['ZF','Zugführer',4,'land',['GF']],['VF','Verbandsführer',5,'land',['ZF']],['JW','Jugendfeuerwehrwart',2,'land',['TM']],['AL','Ausbildungslehre',3,'land',['GF']],...['TM','SF','AGT','MA','TH'].map(q=>['A_'+q,'Kreisausbilder '+q,2,'land',['AL',q]]),['VEG','Vegetationsbrandbekämpfung',2,'ftz',['TM']],['EV','Elektrofahrzeugbrand',2,'ftz',['TM']]

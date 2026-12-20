@@ -1,22 +1,38 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.6
-Eigenständige, deutschsprachige Feuerwehr-Managementsimulation. Konzeptgrundlage: GDD v0.22. Keine Bibliotheken oder Build-Schritte notwendig.
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.8
 
-## Update für das bestehende Repository
-Die Alpha 0.1.6 erweitert die bestehende Alpha 0.1.5. Der lokale Spielstand bleibt kompatibel (unveränderter Speicherschlüssel und Formatversion 1).
-1. ZIP auf dem iPhone in Dateien entpacken.
-2. Bestehendes GitHub-Repository öffnen → Add file → Upload files.
-3. Alle sichtbaren Dateien aus dem entpackten Ordner auswählen und direkt in den Repository-Hauptordner hochladen. Gleichnamige Dateien überschreiben lassen. Keine Unterordner anlegen.
-4. Commit changes bestätigen. Die Pages-Einstellungen bleiben unverändert.
-5. Nach erfolgreicher Bereitstellung das Spiel erneut öffnen. Bei alter Ansicht zuerst neu laden und gegebenenfalls den Tab schließen und erneut öffnen. Nicht den gesamten Website-Speicher löschen, wenn ein Spielstand erhalten bleiben soll.
-Der aktuelle Stand ist an der Kopfzeile ALPHA 0.1.6 erkennbar. Alte src/ und icons/-Dateien werden nicht mehr verwendet und brauchen nicht gelöscht zu werden.
+## Aktualisierung über GitHub Pages
+Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repository-Hauptverzeichnis hochladen** (keinen zusätzlichen Ordner anlegen). Gleichnamige Dateien überschreiben. Änderungen committen und auf den Pages-Build warten. Anschließend die Seite neu laden. Falls noch die alte Alpha angezeigt wird, die installierte PWA ganz schließen und erneut öffnen bzw. im Browser neu laden. Den lokalen Speicher **nicht löschen**. Der unveränderte Speicherschlüssel `einsatzbereit-alpha01` und das Format 1 übernehmen vorhandene Spielstände. Zur Sicherheit vorher über Spielstand & Test einen JSON-Export erstellen.
 
-## Installation mit GitHub Pages
-1. ZIP entpacken. In GitHub ein neues Repository erstellen (z. B. einsatzbereit).
-2. Den **Inhalt** des ZIP-Archivs in den Repository-Hauptordner hochladen, Alle Dateien liegen direkt im Hauptverzeichnis, es gibt keine Unterordner. Die versteckte Datei .nojekyll ist optional.
-3. Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save.
-4. Sobald GitHub Pages die HTTPS-Adresse bereitstellt, die Seite öffnen.
-5. iPhone: In Safari öffnen, Teilen → Zum Home-Bildschirm. Auf PC lässt sich die App bei kompatiblen Browsern über das Browsermenü installieren.
-Für lokale Tests muss ein HTTP-Server laufen: im Projektordner `python3 -m http.server 8000`, dann http://localhost:8000. Nicht index.html per Doppelklick öffnen: ES-Module und Service Worker benötigen HTTP(S).
+Der Standardspielstand übernimmt Hettstedt mit älterem HLF 20. Bei einem neuen Spiel können Ort und Startart gewählt werden. Bereits bestehendes Guthaben, Fahrzeuge, Personal, Wachen, AAO und Einsatzberichte bleiben erhalten; die neue Finanzhistorie startet beim vorhandenen Kontostand. Keine rückwirkenden Vergütungen für bereits abgeschlossene Einsätze.
+
+Lokal: `python3 -m http.server 8000`, dann http://localhost:8000. Nicht per Doppelklick auf index.html starten. Karten und Geodienste benötigen Internet.
+
+## Neuerungen 0.1.8 (aktualisiert)
+
+- Mindestens ein neuer regulärer Aufnahmeantrag je 24 Stunden, auch bei ausgeschaltetem Alarmbetrieb. Verstrichene 24-Stunden-Intervalle während einer Spielpause werden beim nächsten Laden einzeln nachgeholt. Der nächste planmäßige Eingang steht im Postfach. Jugendfeuerwehr und manuelle Testbewerber bleiben als zusätzliche Quellen erhalten. Bestehende Spielstände übernehmen den neuen Rhythmus automatisch.
+
+- **Personal & Ausbildung:** Ein gemeinsamer Menüpunkt mit den Unterreitern Personalübersicht und Lehrgänge. Aus einer Personalakte kann direkt ein Lehrgang für das ausgewählte Mitglied geplant werden. Im Lehrgangsbereich sind weiterhin alle Wachen erreichbar. Der Bereich bleibt auf beiden Unterseiten im Hauptmenü hervorgehoben.
+
+## Testprotokoll 0.1.8
+43/43 automatisierte Tests bestanden. Tests prüfen 24-Stunden-Takt, Offline-Nachholung ohne Duplikate, Übernahme älterer Spielstände sowie die gemeinsame Personal- und Ausbildungsnavigation, Personenauswahl und Buchung. Live-Browser/iPhone/GitHub Pages nicht getestet.
+
+## Neuerungen 0.1.7
+
+- **Nachbereitung** beginnt nach Ankunft an der Wache automatisch und dauert 5 Minuten. Die Fahrzeuge sind in dieser Zeit nicht verfügbar. Bei fehlendem Tauschmaterial bleibt die bedingte Bereitschaft bestehen, bis das Material aufgefüllt ist. Verschmutztes Material muss weiterhin in der Werkstatt aufbereitet werden.
+- **Lagemeldungen:** Mehrere fest gespeicherte Zufallsvarianten pro Einsatztyp; zum Beispiel Container, Mülltonne, Busch oder Unrat beim Kleinbrand. Erst bei Erkundung wird die Lage bekannt. Funkmeldungen verwenden Einsatzleitung statt Einsatzführung bzw. Einheitsführung. Im Fuhrpark steht Anzeigen statt Verwalten.
+- **Finanzen:** Neues Menü mit Guthaben, Einnahmen, Ausgaben, Journal, Tageshaushalt und 7-/30-Tage-Prognose. Beträge sind fiktive Spielwerte. Alle Einsätze der aktuellen Kataloge werden je Stichwort vergütet (F01 350 €, F02 750 €, TH1 250 €, TH2 1.000 €). F03, TH3 und Großschadenslage sind als Vergütungssätze vorbereitet, aber noch keine eigenen spielbaren Einsatztypen. Auszahlungen erfolgen einmalig.
+- **Startbudgets:** Übernahme 100.000 €, Neugründung 200.000 €. Die erste Wache ist im Neuaufbau bereits vorhanden. Neue Feuerwachen kosten 50.000 € und werden sofort mit 9 qualifizierten, zunächst verfügbaren Mitgliedern, einem Stellplatz, 10 Spinden, kleinem Materiallager, Kleiderkammer und Büro errichtet. Fahrzeuge nicht inbegriffen. Die FTZ kostet 150.000 €, umfasst einen Schulungsraum, Büro und Großlager ohne Einsatzpersonal.
+- **Fahrzeug-/Gebäudebeschaffung:** Beschlossene neue Preise; zusätzlicher Stellplatz 10.000 €, Umkleide 5.000 €, kleiner Lagerraum 5.000 €, großer 12.500 € etc. Fahrzeugpreis enthält die typübliche Grundbeladung. Lieferung weiterhin 1 h. Gebrauchte Fahrzeuge kosten 65 % des Neupreises und haben bei Lieferung 55–75 % Zustand. Verkaufserlös = 65 % Neupreis × Zustand, abgerundet. Beim Verkauf werden AAO-Zuordnungen entfernt; die Beladung wird mitverkauft.
+- **Tage:** 2.000 € Grundzuschuss + 500 € je Feuerwache + 25 € je aktivem Mitglied. 150 € Wachenunterhalt + 25/75/100 € je geliefertem Klein-/Lösch-/Sonderfahrzeug + 250 € FTZ. Keine Personalgehälter. Abrechnung jeweils 24 Stunden nach Finanzstart; Offline-Tage werden beim erneuten Öffnen mit dem vorhandenen Bestand nachgebucht. Unbezahlbare laufende Kosten werden in dieser Alpha als erlassen protokolliert. Keine negativen Salden oder Kredite. Die Prognose ist ohne Einsätze, Käufe und Sonderbuchungen.
+- **Lehrgangskosten:** TM 150 €, TF 250 €, SF 100 €, AGT 300 €, MA 350 €, TH 300 €, GF 500 €, ZF 750 €, VF 1.000 €; Speziallehrgänge 500 €. Bei eigenem verfügbarem Ausbilder und passender Ausbildungsstätte 50 % Preisnachlass.
+- **Postfach:** Aufnahmeanträge inkl. Lebenslauf, Qualifikationen, Annahme/Ablehnung und Auswahl der Wache; weiterhin freie Spinde, Kleiderkammer und PSA für einzelne Bewerber nötig. Nachrichten über Lieferungen, Lehrgangsabschlüsse, neue Gebäude, Fördermittel, Spenden und Feuerwehrfeste; ungelesene Nachrichten werden im Menü gezählt. Anträge bleiben mit ihrem Bearbeitungsstatus im Postfach erhalten. Angebote können beantragt oder abgelehnt werden.
+- **Weitere Einnahmen:** Gelegentliche Förderangebote (erstmals nach 1–3 Tagen, dann alle 3–6 Tage geprüft; 7 Tage gültig). 30 % Zuschuss auf die nächste passende Fahrzeug-, Wachen- oder Raumbeschaffung, maximal 15.000/15.000/5.000 €. Auszahlung bei Kauf, Angebot einmalig einlösbar. Spende erstmals nach 3–7 Tagen, danach alle 5–10 Tage (500–1.500 €). Feuerwehrfest: 500 € Kosten, 2.500 € Einnahmen nach 6 Std., einmal alle 7 Tage.
+- **Testwerkzeuge:** Test-Förderangebot, Testbewerber, Zeit und Testbudget sind in Spielstand & Test verfügbar; sie verändern den Spielstand und sind als Tests gekennzeichnet.
+
+## Testprotokoll 0.1.7
+39/39 automatisierte Tests bestanden (Node.js; inklusive UI-Ansichten in simulierter DOM-Umgebung, Migration, täglicher Offline-Abrechnung, Einmalbuchungen, Förderfristen, Verkauf, Startkapital, Wachenneubau, Nachbereitung und PWA-Dateipfade). Ein zusätzlicher echter Chromium-Test konnte wegen fehlender Browser-Binärdatei nicht gestartet werden. iPhone/Safari, echte Kartenabfragen, Ton und GitHub-Deployment sind nicht live verifiziert. Die Preise und Intervalle sind Spielbalance-Vorschläge und können bei späteren Tests angepasst werden.
+
+## Historische Versionshinweise
 
 ## Neuerungen 0.1.6
 - Einsatzort statt Alarmort in den Einsatzdetails; Alarmzeit und Lagebeschreibung bleiben.
@@ -58,11 +74,11 @@ Der Standardspielstand übernimmt die Hauptwehr Hettstedt mit älterem HLF 20, P
 - Feuerwachen: Raum auswählen, auf freien Platz im Gebäudebaukasten klicken.
 - Material & Logistik: Material kaufen und zwischen Wachen transferieren.
 - Fuhrpark: Fahrzeug bestellen (1 Stunde); Material aus dem Lager in die eigene Beladung übernehmen. Gewicht und Volumen werden geprüft.
-- Personal: Antrag annehmen, ein freier Spind, Kleiderkammer und PSA sind Voraussetzung. Eingliederung: 24 Stunden.
+- Postfach: Antrag annehmen, ein freier Spind, Kleiderkammer und PSA sind Voraussetzung. Eingliederung: 24 Stunden.
 - Ausbildung: Person wählen, Lehrgang mit passenden Voraussetzungen und Ausbildungsstätte buchen. Kosten und Zeiten laufen automatisch.
 - AAO: Einsatzstichwörter konfigurieren, manuelle oder automatische Alarmierung wählen.
 - Einsätze: Testalarm auslösen, Leitstelleninformationen anfragen, Fahrzeug alarmieren. Qualifizierte Besatzung und erreichbare Mindeststärke nötig. Nach dem Eintreffen läuft der Einsatz automatisch. Der Bericht weist Defizite aus.
-- Fuhrpark: nach Rückkehr Nachbereitung starten; verschmutztes Material in Material & Logistik aufbereiten.
+- Fuhrpark: nach Rückkehr automatische fünfminütige Nachbereitung; verschmutztes Material in Material & Logistik aufbereiten.
 - Testwerkzeuge: Zeit vorspulen (+15 Minuten, +60 Minuten, +1/2 Tage), zusätzliches Testbudget und Testbewerber. Damit lassen sich Wartezeiten umgehen. Normale Spielzeit ist Echtzeit.
 
 ## Erstversion / bekannte Grenzen
@@ -74,7 +90,7 @@ Der Standardspielstand übernimmt die Hauptwehr Hettstedt mit älterem HLF 20, P
 - Ausbilder werden bei fehlender eigener Qualifikation automatisch gegen Testgebühr gestellt. Landeslehrgänge sind modelliert; kein vollständiger landesspezifischer Terminkatalog. Wöchentlicher Dienst ist derzeit dokumentierbar, ohne verpflichtende Abwertung.
 - Anhänger und Abrollbehälter sind als Lager-/Fuhrparkobjekte vorgesehen, noch keine gekoppelte Fahrt mit Zugfahrzeug/WLF. Logistiktransfer sofort, Werkstattkapazität vereinfacht.
 - Einsatzsimulation berücksichtigt Personal, Qualifikationen, Material und Wasser mit vorläufigen Bewertungsregeln. Keine komplexe taktische Simulation; externe Unterstützung wird abstrahiert, keine separat steuerbare Polizei/Rettungsdienst-Verwaltung.
-- Finanzen: nur Testbudget und Ausgaben; kommunaler Haushalt noch offen.
+- Finanzen: siehe Alpha 0.1.7 oben.
 - Lokale Offline-Funktion über Service Worker nach erfolgreichem Erstladen; Karten nicht offline zwischengespeichert.
 
 ## Architektur

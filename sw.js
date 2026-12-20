@@ -1,5 +1,5 @@
-const CACHE='einsatzbereit-alpha-016-v1';
-const ASSETS=['./','./index.html','./style.css','./style.css?v=0.1.6','./app.js','./app.js?v=0.1.6','./data.js','./engine.js','./routing.js','./radio.js','./vehicle-graphics.js','./locations.js','./locations.js?v=0.1.6','./data.js?v=0.1.6','./engine.js?v=0.1.6','./routing.js?v=0.1.6','./radio.js?v=0.1.6','./vehicle-graphics.js?v=0.1.6','./manifest.webmanifest','./manifest.webmanifest?v=0.1.6','./icon-192.png','./icon-512.png'];
+const CACHE='einsatzbereit-alpha-018-v2';
+const ASSETS=['./','./index.html','./style.css','./style.css?v=0.1.8-r2','./app.js','./app.js?v=0.1.8-r2','./data.js','./economy.js','./economy.js?v=0.1.8-r2','./engine.js','./routing.js','./radio.js','./vehicle-graphics.js','./locations.js','./locations.js?v=0.1.8-r2','./data.js?v=0.1.8-r2','./engine.js?v=0.1.8-r2','./routing.js?v=0.1.8-r2','./radio.js?v=0.1.8-r2','./vehicle-graphics.js?v=0.1.8-r2','./manifest.webmanifest','./manifest.webmanifest?v=0.1.8-r2','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('einsatzbereit-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
