@@ -1,10 +1,10 @@
-import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.10.2';
+import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.11';
 const uid=()=>Math.random().toString(36).slice(2,10);
 const now=s=>Date.now()+s.offset;
 const randomDays=(min,max)=> (min+Math.random()*(max-min))*D;
 export const START_CAPITAL={takeover:100000,new:200000};
-export const STATION_PRICES={local:50000,main:50000,ftz:150000};
-export const PAYOUTS={F01:350,F02:750,F03:1500,TH1:250,TH2:1000,TH3:2000,GSL:5000};
+export const STATION_PRICES={local:50000,main:50000,ftz:500};
+export const PAYOUTS={F01:350,F02:750,F03:1500,F04:3000,F05:4000,TH1:250,TH2:1000,TH3:2000,TH4:3500,GSL:5000};
 export const rewardFor=d=>PAYOUTS[d.name.split(' · ')[0]]||0;
 export const dailyVehicleCost=v=>['mtw','elw','kdow'].includes(v.type)?25:['hlf','hlf10','lf','lf20','tsf','tsf0','tlf','tlf3000'].includes(v.type)?75:100;
 export const dailyBudget=(s,at=now(s))=>{

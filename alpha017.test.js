@@ -10,11 +10,11 @@ test('Übernahme und Neugründung haben vereinbarte Startbudgets und Neugründun
  assert.equal(n.finance.startBalance,200000);assert.ok(n.people.every(p=>E.available(n,p)&&p.q.includes('TM')));
  assert.equal(n.people.filter(p=>p.q.includes('MA')&&p.license==='C').length,3);assert.ok(n.people.some(p=>p.q.includes('GF')));
 });
-test('Wachenneubau 50.000 mit 9 Kräften, Grundräumen und Buchung, FTZ 150.000 ohne Einsatzpersonal',()=>{
+test('Wachenneubau 50.000 mit 9 Kräften, Grundräumen und Buchung, FTZ 500 ohne Einsatzpersonal',()=>{
  const s=E.createGame('Test',undefined,'new'),before=s.people.length,st=E.buildStation(s,'Ortswehr','local',s.pos);
  assert.equal(s.money,150000);assert.equal(s.people.length,before+9);assert.equal(E.capacity(st,'halle'),1);assert.equal(E.capacity(st,'spind'),10);
  assert.ok(E.members(s,st.id).every(p=>E.available(s,p)));assert.equal(E.fleet(s,st.id).length,0);assert.equal(s.finance.entries[0].amount,-50000);
- const ftz=E.buildStation(s,'FTZ','ftz',s.pos);assert.equal(s.money,0);assert.equal(E.members(s,ftz.id).length,0);
+ const ftz=E.buildStation(s,'FTZ','ftz',s.pos);assert.equal(s.money,149500);assert.equal(s.finance.entries[0].amount,-500);assert.equal(E.members(s,ftz.id).length,0);s.money=100;
  const count=s.stations.length;assert.throws(()=>E.buildStation(s,'Keine Mittel','local',s.pos));assert.equal(s.stations.length,count);
 });
 test('Tageshaushalt online und offline, keine Doppelbuchung auch nach Laden, keine rückwirkende Änderung am Altguthaben',()=>{

@@ -1,4 +1,4 @@
-import {incidents} from './data.js?v=0.1.10.2';
+import {incidents} from './data.js?v=0.1.11';
 export const OUTCOMES=['confirmed','minor','escalated','false'];
 export const OUTCOME_LABELS={confirmed:'Meldung bestätigt',minor:'Geringere Lage',escalated:'Lage verschärft',false:'Fehlalarm',cancelled:'Einsatzabbruch'};
 const lookup=k=>incidents.find(d=>d.id===k);
@@ -57,20 +57,20 @@ const falseTexts={
  veg:'Die vermutete Brandlage in der Vegetation bestätigt sich nicht.',
  ev:'Die gemeldete Brandlage am Elektrofahrzeug bestätigt sich nicht.'
 };
-export function outcomeScene(c){return c.actual==='false'?falseTexts[c.type]||'Die gemeldete Lage bestätigt sich nicht.':c.actual==='minor'?minor[c.type]:c.actual==='escalated'?escalated[c.type]:null}
+export function outcomeScene(c){return c.actual==='false'?falseTexts[c.type]||'Die gemeldete Lage bestätigt sich nicht.':c.actual==='minor'?(minor[c.type]||'Die Lage ist deutlich geringer als gemeldet. Die Einsatzleitung passt den Bedarf an.') :c.actual==='escalated'?(escalated[c.type]||'Die Lage hat sich verschärft. Weitere Kräfte und Mittel werden benötigt.'):null}
 export function effectiveIncident(c){
  const original=lookup(c.type);
  const factor=c.plan?.factor??1;
- if(c.actual==='false'||c.actual==='cancelled')return {...original,minutes:c.plan?.checkMinutes??10,need:{},quals:[],crew:0,water:0,vehicleMin:0,agt:0};
+ if(c.actual==='false'||c.actual==='cancelled')return {...original,minutes:c.plan?.checkMinutes??10,need:{},quals:[],crew:0,water:0,vehicleMin:0,agt:0,vehicleGroups:[]};
  // Smoke detector and BMA may now genuinely indicate fire, not just a control mission.
  const base=(c.actual&&!c.plan?.legacy&&['rauchmelder','bma'].includes(c.type))?{...original,need:{c:3,pa:2,rohr:1,licht:1},quals:['AGT','GF'],water:600,crew:6}:original;
- if(c.actual==='minor')return {...base,minutes:Math.max(8,Math.round(base.minutes*factor)),crew:Math.max(2,Math.ceil(base.crew*.5)),need:Object.fromEntries(Object.entries(base.need).filter(([k])=>c.type!=='th2'||k!=='rettung').map(([k,n])=>[k,Math.max(1,Math.ceil(n*.5))])),water:Math.ceil((base.water||0)*.5),quals:base.quals.filter(q=>q!=='TH'||c.type!=='th2')};
+ if(c.actual==='minor')return {...base,minutes:Math.max(8,Math.round(base.minutes*factor)),crew:Math.max(2,Math.ceil(base.crew*.5)),need:Object.fromEntries(Object.entries(base.need).filter(([k])=>c.type!=='th2'||k!=='rettung').map(([k,n])=>[k,Math.max(1,Math.ceil(n*.5))])),water:Math.ceil((base.water||0)*.5),quals:base.quals.filter(q=>q!=='TH'||c.type!=='th2'),vehicleMin:base.vehicleMin?Math.max(1,Math.ceil(base.vehicleMin*.5)):0,agt:base.agt?Math.ceil(base.agt*.5):0};
  if(c.actual==='escalated'){
   const isFire=fire(base),need=Object.fromEntries(Object.entries(base.need).map(([k,n])=>[k,Math.max(n+1,Math.ceil(n*1.7))]));
   if(isFire){need.b=Math.max(need.b||0,4);need.c=Math.max(need.c||0,4);need.rohr=Math.max(need.rohr||0,2);if(!['flaeche','veg'].includes(c.type))need.pa=Math.max(need.pa||0,4);}
   else need.licht=Math.max(need.licht||0,2);
-  return {...base,minutes:Math.round(base.minutes*factor*1.35),crew:Math.max(9,base.crew+3),need,water:isFire?Math.max(1200,Math.ceil((base.water||0)*1.5)):0,quals:[...new Set([...base.quals,'GF',...(isFire&&!['flaeche','veg'].includes(c.type)?['AGT']:[])])],vehicleMin:2,agt:isFire&&!['flaeche','veg'].includes(c.type)?4:0};
+  return {...base,minutes:Math.round(base.minutes*factor*1.35),crew:Math.max(9,base.crew+3),need,water:isFire?Math.max(1200,Math.ceil((base.water||0)*1.5)):0,quals:[...new Set([...base.quals,'GF',...(isFire&&!['flaeche','veg'].includes(c.type)?['AGT']:[])])],vehicleMin:Math.max(2,(base.vehicleMin||1)+1),agt:isFire&&!['flaeche','veg'].includes(c.type)?Math.max(4,(base.agt||0)+2):0};
  }
  return {...base,minutes:Math.round(base.minutes*factor)};
 }
-export function upgradeKeyword(c){const k=lookup(c.type).name.split(' · ')[0];return ({F01:'F02',F02:'F03',TH1:'TH2',TH2:'TH3'})[k]||k;}
+export function upgradeKeyword(c){const k=lookup(c.type).name.split(' · ')[0];return ({F01:'F02',F02:'F03',F03:'F04',TH1:'TH2',TH2:'TH3',TH3:'TH4'})[k]||k;}

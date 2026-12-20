@@ -36,5 +36,5 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
   precached.forEach(check);
-  for(const path of ['./app.js?v=0.1.10.2','./economy.js?v=0.1.10.2','./dynamics.js?v=0.1.10.2','./personnel.js?v=0.1.10.2','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.10.2','./routing.js?v=0.1.10.2','./radio.js?v=0.1.10.2','./vehicle-graphics.js?v=0.1.10.2','./locations.js?v=0.1.10.2','./data.js?v=0.1.10.2','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.10.2','./style.css?v=0.1.10.2'])assert.ok(precached.includes(path),path);
+  for(const path of ['./app.js?v=0.1.11','./economy.js?v=0.1.11','./dynamics.js?v=0.1.11','./personnel.js?v=0.1.11','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.11','./routing.js?v=0.1.11','./radio.js?v=0.1.11','./vehicle-graphics.js?v=0.1.11','./locations.js?v=0.1.11','./data.js?v=0.1.11','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.11','./style.css?v=0.1.11'])assert.ok(precached.includes(path),path);
 });

@@ -15,6 +15,22 @@ const clarified={
  veg:'Ein Flächenbrand mit Ausbreitungsgefahr wurde festgestellt. Die Kräfte prüfen ihre Möglichkeiten zur Eindämmung.',
  ev:'Bei der Erkundung wurde ein betroffenes Elektrofahrzeug festgestellt. Die vorhandene Spezialqualifikation und Ausrüstung werden in der Lagebeurteilung berücksichtigt.'};
 const variants={
+ chimney:['Die Erkundung bestätigt eine Brandlage im Bereich des Schornsteins. Die angrenzenden Gebäudeteile werden kontrolliert.','Im oberen Bereich des Schornsteins wird eine deutliche Rauchentwicklung festgestellt. Die Einsatzleitung prüft die weitere Lage.'],
+ shed:['Eine freistehende Gartenlaube brennt. Die nähere Umgebung wird kontrolliert.','Die Brandlage betrifft einen Teil eines Gartengebäudes. Die Einsatzleitung bewertet die Ausbreitungsgefahr.'],
+ flat:['Aus einer Wohnung dringt Rauch. Die Brandlage wird bestätigt und die Einsatzleitung erkundet weitere betroffene Bereiche.','Ein Wohnungsbrand im Mehrfamilienhaus wird festgestellt. Der Aufenthaltsort der Bewohner wird abgeklärt.'],
+ roof:['Im Dachbereich ist eine Brandlage sichtbar. Die Einsatzleitung meldet erhöhten Fahrzeugbedarf.','Mehrere Bereiche des Dachstuhls sind betroffen. Die Kräfte erkunden angrenzende Gebäudeteile.'],
+ basement:['Der Brandherd befindet sich im Untergeschoss. Die Einsatzleitung stimmt die weitere Abarbeitung ab.','Im Keller wird eine starke Rauchentwicklung mit bestätigter Brandlage festgestellt.'],
+ industrial:['Ein größerer Lagerbereich eines Gewerbebetriebs ist betroffen. Mehrere Einheiten werden koordiniert.','Die Erkundung bestätigt eine ausgedehnte Brandlage im Produktionsbereich. Die Einsatzleitung bewertet die Ausbreitungsgefahr.'],
+ rescuefire:['Die Brandlage ist bestätigt; die Einsatzleitung koordiniert die Suche nach gemeldeten Personen.','An einem Gebäude besteht Brand- und Rettungsbedarf. Feuerwehr und Rettungsdienst stimmen sich ab.'],
+ door:['Die anwesenden Kräfte benötigen Unterstützung beim Zugang zu einer Wohnung.','Ein Zugang zu einem verschlossenen Gebäudeteil wird benötigt. Die Lage wird mit der Polizei abgestimmt.'],
+ tree:['Ein umgestürzter Baum blockiert einen Teil der Straße. Die Einsatzstelle wird abgesichert.','Mehrere Äste liegen auf der Fahrbahn und behindern den Verkehr.'],
+ flood:['Wasser ist in einen Gebäudeteil eingedrungen. Der Umfang wird erkundet.','Im Untergeschoss steht Wasser. Die Einsatzleitung bewertet den Bedarf an Material und Personal.'],
+ animal:['Ein Tier befindet sich in einer hilflosen Lage. Die Einsatzleitung beurteilt den Hilfebedarf.','Das gemeldete Tier kann seinen Aufenthaltsort nicht selbstständig verlassen. Die Kräfte übernehmen die Sicherung.'],
+ storm:['Ein größerer Ast droht auf die Verkehrsfläche zu fallen. Die Kräfte sichern den Gefahrenbereich.','Ein Sturmschaden verursacht eine Gefährdung im öffentlichen Raum. Zusätzliche Geräte werden geprüft.'],
+ truck:['Ein Lkw ist an einem Verkehrsunfall beteiligt. Die technische Hilfeleistung wird mit dem Rettungsdienst abgestimmt.','Die Unfalllage erfordert zusätzliche Geräte und Einsatzkräfte. Der betroffene Straßenabschnitt wird gesichert.'],
+ industrialrescue:['Die gemeldete Unfalllage im Betriebsbereich bestätigt sich. Technische Unterstützung wird benötigt.','Die Rettungskräfte bestätigen eine schwierige Zugangssituation im Betrieb. Die Feuerwehr koordiniert die Hilfeleistung.'],
+ multicrash:['Mehrere Fahrzeuge sind an der Unfalllage beteiligt. Die Einsatzleitung koordiniert die Rettungs- und Sicherungsaufgaben.','Die Erkundung bestätigt eine schwere Unfalllage mit erhöhtem Personal- und Gerätebedarf.'],
+
  b1:[
  'Bei der Erkundung wird ein brennender Abfallcontainer festgestellt. Die nähere Umgebung wird kontrolliert und die Brandbekämpfung eingeleitet.',
  'Eine Mülltonne steht in Brand. Eine Ausbreitung auf die Umgebung ist bislang nicht festzustellen. Die Brandbekämpfung beginnt.',

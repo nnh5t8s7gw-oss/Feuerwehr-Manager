@@ -1,4 +1,4 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.10.2
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.11
 
 ## Aktualisierung über GitHub Pages
 Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repository-Hauptverzeichnis hochladen** (keinen zusätzlichen Ordner anlegen). Gleichnamige Dateien überschreiben. Änderungen committen und auf den Pages-Build warten. Anschließend die Seite neu laden. Falls noch die alte Alpha angezeigt wird, die installierte PWA ganz schließen und erneut öffnen bzw. im Browser neu laden. Den lokalen Speicher **nicht löschen**. Der unveränderte Speicherschlüssel `einsatzbereit-alpha01` und das Format 1 übernehmen vorhandene Spielstände. Zur Sicherheit vorher über Spielstand & Test einen JSON-Export erstellen.
@@ -6,6 +6,46 @@ Die ZIP-Datei entpacken und **alle enthaltenen Dateien direkt ins bisherige Repo
 Der Standardspielstand übernimmt Hettstedt mit älterem HLF 20. Bei einem neuen Spiel können Ort und Startart gewählt werden. Bereits bestehendes Guthaben, Fahrzeuge, Personal, Wachen, AAO und Einsatzberichte bleiben erhalten; die neue Finanzhistorie startet beim vorhandenen Kontostand. Keine rückwirkenden Vergütungen für bereits abgeschlossene Einsätze.
 
 Lokal: `python3 -m http.server 8000`, dann http://localhost:8000. Nicht per Doppelklick auf index.html starten. Karten und Geodienste benötigen Internet.
+
+## Neuerungen 0.1.11 – Einsatzkatalog, Einsatzarchiv und Alarmrhythmus
+
+### Vereinbarte Änderungen
+
+- Feuerwehrtechnische Zentrale (FTZ): **500 €** Baukosten statt 150.000 €. Ausstattung und täglicher Unterhalt unverändert. Neue Feuerwachen kosten weiterhin 50.000 € und bringen neun qualifizierte Kräfte mit.
+- Neu- und Gebrauchtfahrzeuge werden **15 Minuten** nach Bestellung geliefert. Bereits laufende Bestellungen behalten ihre zugesagte Lieferzeit.
+- Unter Einsätze & Funkraum gibt es die Unterreiter Aktive Einsätze und Einsatzarchiv. Vorgang wird unmittelbar nach Abschluss im Archiv angezeigt, auch während Fahrzeuge noch zurückfahren. Reguläre Einsatzliste, Alarmzähler und Einsatzmarker zeigen ausschließlich nicht abgeschlossene Einsätze. Fahrzeuge auf Rückfahrt bleiben auf der Karte sichtbar.
+- Das Archiv enthält Alarmzeit, Abschluss, Dauer, Stichwort/Ergebnis, Ort, Einsatzvergütung, Auswertung, Defizite, Verletzungen, externe Unterstützung und Funkprotokoll. Neu alarmierte Fahrzeuge erhalten einen historischen Datensatz aus Funkrufname, Typ, Wache, Alarmzeit und vollständiger Besatzung. Report speichert tatsächlich abgezogene Materialmengen (Verbrauch und Aufbereitung) sowie Löschwasser. Das Protokoll erfasst zusätzlich Rückfahrt und Bereitschaft nach Nachbereitung. Historische Daten ändern sich bei Umbenennung oder Verkauf nicht. Frühere Abschlüsse bleiben unverändert und werden automatisch aus den vorhandenen Spielstanddaten angezeigt; damals nicht gespeicherte Werte sind als fehlend gekennzeichnet.
+- Archiv nach Alarmdatum und Stichwort filtern; Textsuche nach Einsatz, Ort, Fahrzeug, Wache und gespeicherten Personennamen. Je 25 Berichte pro Seite.
+
+### Ruhiger, kapazitätsabhängiger Einsatzrhythmus
+
+- Im Normalbetrieb höchstens ein laufender Einsatz; bei einem fälligen automatischen Alarmversuch während eines bereits laufenden, ausreichend versorgten Einsatzes beträgt die Chance auf einen Paralleleinsatz **5 %**, sofern weiteres geeignetes Personal, Fahrzeuge, Material und Wasser vorhanden sind. Höchstens zwei offene Einsätze. Die 5 % sind keine Garantie, dass genau 5 % aller Einsätze parallel auftreten.
+- Wenn ein Alarm noch nicht bearbeitet wird, eine Nachforderung offen ist, sämtliche geeigneten Fahrzeuge gebunden sind oder keine vollständige geeignete Besatzung vorhanden ist, wird keine zusätzliche Alarmierung erzeugt. Die Prüfung verwendet dieselbe Besatzungsauswahl wie die Alarmierung; Kräfte werden nicht doppelt gezählt. Sie ist bewusst konservativ (vereinfachte Auswahl der Fahrzeugkombinationen), keine echte Leitstellen-/AAO-Vorschrift.
+- Bestehende Einsätze dürfen sich weiterhin verschärfen; Nachalarmierungen sind unabhängig davon möglich. Fremde Einsätze werden abstrahiert und nicht vergütet. Kein Rückstau bei Spielpause, langer Abwesenheit oder fehlender Kapazität.
+- Normaler Zufallsrhythmus weiterhin 1–6 Stunden zwischen Alarmversuchen; ohne laufenden Einsatz und ohne geeignete Mittel erneute Prüfung nach fünf Minuten. Bei offenen Einsätzen bleibt der reguläre Rhythmus, auch wenn der Parallelversuch abgelehnt wird. Keine Erhöhung der Einsatzfrequenz durch Wachenanzahl.
+- Neue Spiele starten wie zuvor pausiert. Der einmalige Startalarmversuch beginnt nach 30 realen Sekunden ab Aktivierung; nur wenn die nötigen Mittel verfügbar sind. Der Startalarm ist nun pro neuem Spielstand einmalig statt bei jedem Öffnen. Ältere Spielstände werden nicht nachträglich mit einem Testalarm belastet; vorhandene Einsätze bleiben erhalten, auch wenn sie noch aus der früheren Version stammen und die neue Obergrenze überschreiten.
+- Manuelle Testalarme können bewusst eine Lage unabhängig vom Material/Fahrzeugbestand erzeugen, bleiben auf maximal zwei offene Einsätze beschränkt und beachten Spezialqualifikationen und die vorhandene Adressregel für Tragehilfe.
+
+### Katalog
+
+27 Einsatzarten (12 bisherige + 15 neue), mit individuellen AAO-Einträgen, Lagevarianten, Einsatzdauer, Personal-, Fahrzeug-, Qualifikations- und Materialbedarf, Vergütung und dynamischer Lageentwicklung einschließlich Fehlalarm. Größere Lagen benötigen je nach Typ z. B. Drehleiter, Rüstwagen oder Einsatzleitwagen. Anforderungen werden in AAO und bei Alarm angezeigt; fehlende Fahrzeugtypen fließen in die Auswertung ein. Normale kleine Lagen werden bei der Auswahl höher gewichtet als große; Verkehrslagen tagsüber moderat stärker gewichtet. Angaben sind fiktive Spielbalance-Werte, keine realen Alarmstufen oder Einsatzpläne.
+
+| Neue Einsatzstufe | Neue Typen |
+|---|---|
+| F02 | Schornsteinbrand, Gartenlaubenbrand |
+| F03 | Wohnungsbrand, Dachstuhlbrand, Kellerbrand |
+| F04 | Industriebrand |
+| F05 | Brand mit Menschenrettung |
+| TH1 | Türöffnung, Baum auf Straße, Wasser im Gebäude, Tierrettung |
+| TH2 | Sturmschaden |
+| TH3 | Lkw-Verkehrsunfall, Arbeitsunfall |
+| TH4 | Schwerer Verkehrsunfall |
+
+Vergütungen pro bestätigtem Abschluss: F01 350 €, F02 750 €, F03 1.500 €, F04 3.000 €, F05 4.000 €, TH1 250 €, TH2 1.000 €, TH3 2.000 €, TH4 3.500 €. Fehlalarm/Abbruch 50 %; höhere Stichwörter bei dynamischer Eskalation gelten wie zuvor für die Auszahlung. F03 kann zu F04, TH3 zu TH4 ansteigen; F04/F05/TH4 können sich auch innerhalb ihres Stichwortes verschärfen. ABC und Großschadenslage sind noch nicht als eigenständige Einsätze umgesetzt. Wetterabhängige Lagen und weitergehende Fahrzeugfunktionen sind nächste Entwicklungsschritte.
+
+### Tests
+
+79/79 automatisierte Tests bestanden. Darunter Archiv-UI und Altberichte, Filter, Namenshistorie, Materialverbrauch, Rückkehr, neue Katalogtypen mit Fehlalarm, Sonderfahrzeugdefizite, 95/5-Regel, maximal zwei offene Einsätze, doppelt gezählte Besatzungen verhindert, Pause, kein Fahrzeug, erneuter Spielstart, Lieferzeit, FTZ-Preis und vorherige Funktionen. UI-Tests in simulierter DOM-Umgebung; echte iPhone-/Safari-, Kartenserver- und GitHub-Pages-Tests stehen aus.
 
 ## Hotfix 0.1.10.2 – Ruhiger Spielstart
 

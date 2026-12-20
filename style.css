@@ -74,3 +74,13 @@ nav button>b{flex-shrink:0}
  aside{width:min(230px,calc(100vw - 28px));visibility:hidden;transition:transform .2s,visibility 0s linear .2s}
  aside.open{visibility:visible;transition:transform .2s}
 }
+
+/* Einsatzarchiv */
+.mission-tabs{margin:0 0 16px}
+.archive-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.archive-filters .toolbar{grid-column:1/-1}
+.archive-pagination{justify-content:space-between;margin-top:12px}
+.archive-vehicle{padding:10px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.archive-vehicle small{display:block;margin-top:3px}
+.archive-vehicle p{margin:5px 0}
+@media(max-width:720px){.archive-filters{grid-template-columns:1fr;gap:0}.mission-tabs{width:100%}.mission-tabs button{flex:1;min-width:0}}
