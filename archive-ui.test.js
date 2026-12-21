@@ -7,7 +7,7 @@ test('Einsatzarchiv UI: aktive Liste ohne abgeschlossene Einsätze, archivierte 
  globalThis.document={querySelector(q){if(!nodes.has(q))nodes.set(q,node());return nodes.get(q)},addEventListener(n,f){listeners[n]=f},activeElement:null};
  const s=E.createGame();s.people.forEach(p=>{p.start=-1;p.home=[...s.pos];p.work=[...s.pos]});
  const v=s.vehicles[0];E.renameVehicle(s,v,'Archiv HLF');
- const c=E.createCall(s,'b1',{outcome:'confirmed'});c.address='Archivstraße 7';E.dispatch(s,c,v);
+ const c=E.createCall(s,'b1',{outcome:'confirmed'});c.address='Archivstraße 7';c.scene='Brennender Unrat.';E.dispatch(s,c,v);
  const step=at=>{s.offset=at-Date.now();E.tick(s,at,false)};
  step(v.until);step(v.until);step(c.end);step(v.until);step(v.until);
  E.renameVehicle(s,v,'Umbenanntes HLF');

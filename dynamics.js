@@ -1,4 +1,6 @@
-import {incidents} from './data.js?v=0.1.16';
+import {incidents} from './data.js?v=0.1.18';
+export const FOAM_CHANCE={pkw:1,lkwbrand:1,wohnwagen:1,wohnmobil:1,container:.2,kleidercontainer:.2,flaeche:.2,veg:.2,basement:.2,industrial:1};
+export const foamChance=type=>FOAM_CHANCE[type]||0;
 export const OUTCOMES=['confirmed','minor','escalated','false'];
 export const OUTCOME_LABELS={confirmed:'Meldung bestätigt',minor:'Geringere Lage',escalated:'Lage verschärft',false:'Fehlalarm',cancelled:'Einsatzabbruch'};
 const lookup=k=>incidents.find(d=>d.id===k);
@@ -12,7 +14,7 @@ export function probabilities(type){
 export function makePlan(type,options={},random=Math.random){
  const p=probabilities(type),r=random()*100;
  const outcome=OUTCOMES.includes(options.outcome)?options.outcome:r<p.confirmed?'confirmed':r<p.confirmed+p.minor?'minor':r<p.confirmed+p.minor+p.escalated?'escalated':'false';
- return {outcome,cancel:outcome==='false'&&(options.cancel??random()<.2),factor:outcome==='minor'?.5+random()*.25:.85+random()*.3,escalationDelay:(5+Math.floor(random()*6))*60000,checkMinutes:5+Math.floor(random()*11)};
+ return {outcome,cancel:outcome==='false'&&(options.cancel??random()<.2),factor:outcome==='minor'?.5+random()*.25:.85+random()*.3,escalationDelay:(5+Math.floor(random()*6))*60000,checkMinutes:5+Math.floor(random()*11),foam:typeof options.foam==='boolean'?options.foam:random()<foamChance(type)};
 }
 export const legacyPlan=()=>({outcome:'confirmed',legacy:true,cancel:false,factor:1,escalationDelay:0,checkMinutes:10});
 const minor={
@@ -58,7 +60,7 @@ const falseTexts={
  ev:'Die gemeldete Brandlage am Elektrofahrzeug bestätigt sich nicht.'
 };
 export function outcomeScene(c){return c.actual==='false'?falseTexts[c.type]||'Die gemeldete Lage bestätigt sich nicht.':c.actual==='minor'?(minor[c.type]||'Die Lage ist deutlich geringer als gemeldet. Die Einsatzleitung passt den Bedarf an.') :c.actual==='escalated'?(escalated[c.type]||'Die Lage hat sich verschärft. Weitere Kräfte und Mittel werden benötigt.'):null}
-export function effectiveIncident(c){
+function baseIncident(c){
  const original=lookup(c.type);
  const factor=c.plan?.factor??1;
  if(c.actual==='false'||c.actual==='cancelled')return {...original,minutes:c.plan?.checkMinutes??10,need:{},quals:[],crew:0,water:0,vehicleMin:0,agt:0,vehicleGroups:[]};
@@ -72,5 +74,25 @@ export function effectiveIncident(c){
   return {...base,minutes:Math.round(base.minutes*factor*1.35),crew:Math.max(9,base.crew+3),need,water:isFire?Math.max(1200,Math.ceil((base.water||0)*1.5)):0,quals:[...new Set([...base.quals,'GF',...(isFire&&!['flaeche','veg'].includes(c.type)?['AGT']:[])])],vehicleMin:Math.max(2,(base.vehicleMin||1)+1),agt:isFire&&!['flaeche','veg'].includes(c.type)?Math.max(4,(base.agt||0)+2):0};
  }
  return {...base,minutes:Math.round(base.minutes*factor)};
+}
+export function planningIncident(d){
+ if(foamChance(d.id)!==1)return d;
+ return {...d,need:{...d.need,schaum:Math.max(d.id==='lkwbrand'||d.id==='industrial'?3:1,d.need.schaum||0),zumischer:1,schaumrohr:1}};
+}
+export function effectiveIncident(c){
+ let d=baseIncident(c);
+ if(!c.actual||c.actual==='false'||c.actual==='cancelled')return d;
+ let need={...d.need},water=d.water||0;
+ if(c.type==='b1'&&c.actual==='confirmed'&&!c.plan?.legacy){
+  const scene=c.scene||'';
+  if(scene.includes('Mülltonne')){need.c=1;water=80;}
+  else if(scene.includes('Busch')){need.c=2;water=250;}
+  else if(scene.includes('Abfallcontainer')){need.c=2;water=600;}
+  else {need.c=2;water=300;}
+ }
+ const foam=c.plan?.foam??false;
+ if(foam){need.schaum=Math.max(need.schaum||0,c.type==='lkwbrand'||c.type==='industrial'?3:c.actual==='escalated'?2:1);need.zumischer=1;need.schaumrohr=1;}
+ else if(!c.plan?.legacy)delete need.schaum;
+ return {...d,need,water,foam};
 }
 export function upgradeKeyword(c){const k=lookup(c.type).name.split(' · ')[0];return ({F01:'F02',F02:'F03',F03:'F04',TH1:'TH2',TH2:'TH3',TH3:'TH4'})[k]||k;}

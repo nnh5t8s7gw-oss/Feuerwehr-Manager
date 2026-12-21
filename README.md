@@ -1,4 +1,39 @@
-# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.16
+# Feuerwehr Manager – Einsatzbereit | Alpha 0.1.18
+
+## Alpha 0.1.18 – Einsatzlogistik, Schaumeinsatz und Sammelupdate
+
+Entpacke das Sammelupdate direkt in das bisherige GitHub-Repository von 0.1.16. Alle enthaltenen Dateien ersetzen bzw. hinzufügen. Es sind **keine unveränderten Grafikdateien** enthalten. Vorher über Spielstand & Test einen Spielstand exportieren. Die Speicherkennung bleibt unverändert. Die neuen Module sind `logistics.js` und `notifications.js`; der Service Worker lädt die neue Version. Der lokale Spielstand und vorhandene Beladungen bleiben bei der Migration erhalten; neue Schaumgeräte müssen bei Bestandsfahrzeugen ggf. gekauft und verladen werden.
+
+### Material und Logistik
+- Lagerbestand ohne Einkaufsschaltflächen, drei Materialgruppen, Mindestbestand mit einmaliger Nachricht im Postfach bei Unterschreitung.
+- Separater Materialkatalog mit Warenkorb und Lieferung nach 15 Minuten. Der Preis wird sofort gebucht; die Ziel-Lagerkapazität wird reserviert.
+- Werkstattansicht und Transporte zwischen den Einrichtungen, getrennt nach sauberem und verschmutztem Material. Materialtransporte dauern mindestens zehn Minuten und werden zeitlich simuliert (kein eigenes Transportfahrzeug nötig).
+- Zusätzlich: Zumischer, Schaumrohr, Besen, Schaufel, Fass, Löschpulver, Stromerzeuger. Neue Gegenstände haben einfache Symbol-Icons; bisherige Bilddateien bleiben erhalten.
+
+### Einsatz und Nachbereitung
+- Nur tatsächlich geforderte bzw. verwendete Ausrüstung wird beansprucht. Schaummittel, Bindemittel und Löschpulver sind Verbrauchsmittel; Schläuche, Saugschläuche und Atemschutz gehen zur entsprechenden Werkstatt; andere eingesetzte Geräte bleiben am Fahrzeug und müssen gereinigt werden. Fehlendes Material wird aus dem Lager ergänzt.
+- Fahrzeugnachbereitung: 5, 10 oder 15 Minuten, abhängig vom simulierten Aufwand (kurze Einsätze ohne Material können 2 Minuten dauern). Fehlalarm/Abbruch ohne Materialeinsatz: keine materielle Nachbereitung. Werkstattaufbereitung läuft getrennt und dauert regulär 2 Stunden (bestehende Personalboni bleiben).
+- Automatisch oder manuell unter Spielstand & Test einstellen. Bei manuellem Modus im Fuhrpark Reinigung, Aufbereitung, Lagerentnahme, Löschwasser und gegebenenfalls Kraftstoff einzeln auswählen. Fehlbestände führen zu bedingter Einsatzbereitschaft.
+- Tankanzeige mit typabhängigem, simuliertem Kraftstoffverbrauch (Fahrt, Pumpenbetrieb, Anhänger); ab unter 50 % Empfehlung zum Tanken, unter 25 % Warnung, unter 10 % keine Alarmierung. Volltanken kostet 1,65 €/l und dauert 5 Minuten. Die Werte dienen dem Spielbalancing, sind keine realen technischen Fahrzeugdaten.
+
+### Anhänger und Abrollbehälter
+- Kein eigenständiges Ausrücken. Ein geeignetes Zugfahrzeug bzw. WLF mit qualifizierter Besatzung und passender Spielberechtigung ist erforderlich. Auswählen bei der Alarmierung oder als Standard im Fuhrpark hinterlegen. Gekoppelte Fahrt, gemeinsamer Status, nur ein Kartenmarker; die Beladung beider zählt an der Einsatzstelle. Die Anhängermodelle und Berechtigungen BE/CE sind vereinfacht; bestehende Maschinisten mit C erhalten bei der Migration eine CE-Spielberechtigung. Neue Berechtigungen über die Standortausbildung.
+- Zweckgebundene Anhängerbeladung (z.B. Ölschadenanhänger: Bindemittel, Besen, Schaufel, Fässer, Absperrmaterial). Ungeeignete Altbeladung bleibt erhalten, kann entladen werden und zählt nicht als Einsatzmaterial. Abrollbehälter sind nur mit WLF einsetzbar; aktuell nur Fahrzeuge am gleichen Standort kombinierbar.
+
+### Schaumeinsatz
+- Pkw-, Lkw-, Wohnwagen- und Wohnmobilbrand: bei bestätigtem Brand Schaumeinsatz vorgesehen. Bei Container-, Kleidercontainer-, Flächen-/Vegetations- und Kellerbrand beträgt die Chance 20 %. Industriebrand behält seinen bisherigen Schaumbedarf. Fehlalarm/Abbruch verbraucht nichts.
+- Alle drei Komponenten müssen an der Einsatzstelle vorhanden sein: Schaumkanister, Zumischer und Schaumrohr. Fehlt eine, kein eigener Schaumeinsatz, Funkmeldung/Nachforderung. Schaum wird mengenabhängig verbraucht, benutzte Schläuche werden aufbereitet; Zumischer und Schaumrohr bleiben erhalten. Einsatzbericht trennt Materialeinsatz, Verbrauch und Aufbereitung.
+- Vier neue Einsatztypen, insgesamt 31. Vorläufige Spielbalance; keine realen Einsatztaktiken.
+- Die Vergütungsänderungen und Push-Vorschau der Alpha 0.1.17 sind vollständig enthalten (siehe unten). **Echte Push-Zustellung, serverseitige Spielstände und Konten sind noch nicht implementiert.**
+
+## Alpha 0.1.17 – Einsatzvergütung und Push-Vorschau
+
+- Individuelle Grundtarife für alle 27 Einsatztypen (siehe Finanzen). Bestätigte Lage: 85–115 % des Grundtarifs, geringere Lage: 50–75 %, Eskalation: 140,25–189,75 %, Fehlalarm/Abbruch: 50 %. Lagefaktor folgt dem bereits gespeicherten Einsatzplan, nicht der Menge alarmierter Fahrzeuge oder Wartezeit. Qualitätsbonus: 10 % bei 100 % Bewertung, 5 % bei 90–99 %, sonst 0 %. Kein Bonus bei Fehlalarm/Abbruch. Zieh-Fix-Koffer bei qualifizierter Türöffnung: 10 % auf die Zwischensumme, einmalig. Alle Beträge werden auf Euro gerundet. Ab Alpha 0.1.17 abgeschlossene Einsätze bekommen die neue Abrechnung; abgeschlossene Altberichte und Buchungen bleiben unverändert.
+- Einsatzarchiv zeigt Grundtarif, Lagebetrag, Qualitätsbonus und gegebenenfalls Zieh-Fix-Bonus. Die Nachforderung nennt jetzt auch konkrete Kräfte-, Geräte- und Qualifikationsdefizite. Die bisherige 15-Minuten-Regel bleibt unverändert.
+- Spielstand & Test → Push-Vorschau: fiktiver Kleinbrand, Lage, Eskalation, Nachforderung, Abschluss. **Keine echten Benachrichtigungen oder Push-Berechtigung in dieser Version.** Das neue transportunabhängige Modul notifications.js erstellt aus Alarm- und Funkereignissen Nachrichtendaten mit stabiler ID, Einsatz-ID, Kategorie, Zeitpunkt, Titel, Text und Handlungsbedarf. Es ignoriert reguläre FMS-Meldungen. Die spätere serverseitige Zustellung muss pro Benutzer/Gerät Zustell-IDs speichern, erst ab Aktivierung zustellen und wiederholte Übermittlung vermeiden. Beim Serverumzug müssen Konten, serverseitige Simulation, Spielstandspeicherung, Push-Abonnements und sichere Zustellung über HTTPS noch eingerichtet werden; ein bloßer statischer Upload reicht nicht aus.
+- Update von Alpha 0.1.16: Update-ZIP entpacken; alle enthaltenen Dateien im Repository-Hauptverzeichnis ersetzen/hinzufügen. Neue Datei notifications.js. Keine Grafikdateien erneut hochladen. Für einen neuen Server die Vollversion verwenden; vorher lokalen Spielstand exportieren. Der Wechsel der Webadresse überträgt den lokalen Spielstand nicht automatisch. Kopfzeile Alpha 0.1.17 prüfen.
+
+122/122 automatisierte Tests bestanden. Keine echte iPhone- oder Serverzustellung getestet.
 
 ## Alpha 0.1.16 – Einstellbares Einsatzaufkommen
 

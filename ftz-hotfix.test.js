@@ -63,7 +63,7 @@ test('FTZ führt die vorgesehenen Lehrgänge für Angehörige anderer Wachen dur
  E.tick(s,course.end,false);assert.ok(p2.q.includes('AGT'));assert.equal(E.trainingAt(s,ftz).length,0);assert.equal(p2.station,main.id);
  main.rooms=main.rooms.filter(r=>!['as','schlauch'].includes(r.type));
  E.addRoom(s,ftz,'as',3,0);E.addRoom(s,ftz,'schlauch',4,0);
- main.dirty={pa:2};E.startMaterialCleaning(s,main);assert.ok(main.cleanEnd>E.time(s));
+ main.dirty={pa:2};assert.throws(()=>E.startMaterialCleaning(s,main),/Werkstatt/);const now=E.time(s);E.scheduleTransfer(s,main,ftz,'pa',2,true,now);E.tick(s,now+10*60000,false);E.startMaterialCleaning(s,ftz,now+10*60000);assert.ok(ftz.cleanEnd>now);
 });
 test('FTZ in der Oberfläche separat, keine Feuerwehrfunktionen, Kursbuchung und korrekte Auswahl beim Neubau',async()=>{
  const nodes=new Map(), listeners={};const node=()=>({innerHTML:'',textContent:'',className:'',value:'',classList:{add(){},remove(){},toggle(){}},clientWidth:800,clientHeight:450,open:false,showModal(){this.open=true},close(){this.open=false}});

@@ -88,11 +88,11 @@ const trailer=(id,name,price,kg,l,load,art)=>e(id,name,'trailer','modern','Feuer
 additions.push(
  trailer('tsa','TSA',7000,650,1000,small,'corrections:5'),
  trailer('fwa-sch','Schlauchanhänger',7000,1000,1500,{b:40},'modules:10'),
- trailer('fwa-p','Pulverlöschanhänger',10000,600,900,{},'modules:11'),
+ trailer('fwa-p','Pulverlöschanhänger',10000,600,900,{loeschpulver:4},'modules:11'),
  trailer('fwa-l','Lichtmastanhänger',8500,500,800,{licht:6},'modules:12'),
  trailer('fwa-m','Mehrzweckanhänger',5500,1000,1800,{},'modules:13'),
- trailer('fwa-o','Ölschadenanhänger',7000,800,1200,{binder:20,kegel:6},'modules:14'),
- trailer('fwa-strom','Stromerzeugeranhänger',9000,600,900,{licht:2},'modules:15'),
+ trailer('fwa-o','Ölschadenanhänger',7000,800,1200,{binder:20,kegel:6,besen:2,schaufel:2,fass:2,faltdreieck:2},'modules:14'),
+ trailer('fwa-strom','Stromerzeugeranhänger',9000,600,900,{stromerzeuger:1,licht:2},'modules:15'),
  trailer('fwa-v','Verkehrsabsicherungsanhänger',8000,500,800,{kegel:10,licht:4},'extras:0'),
  trailer('fwa-boot','Bootsanhänger mit Rettungsboot',12000,500,1500,{trage:1},'extras:1')
 );
@@ -115,7 +115,9 @@ const baseMeta={
 export function expandCatalog(base){
  for(const d of base){const [category,chassis,alts=[]]=baseMeta[d.id];Object.assign(d,{category,chassis,era:'modern',art:d.id});d.variants=[{id:'standard',chassis,art:d.id,era:'modern'},...alts.map(([chassis,art,era='modern'],i)=>({id:'v'+(i+1),chassis,art,era}))];}
  for(const d of additions)d.variants=[{id:'standard',chassis:d.chassis,art:d.art,era:d.era}];
- return [...base,...additions];
+ const all=[...base,...additions];
+ for(const d of all)if(['fire','tank'].includes(d.category)&&d.drive==='C'&&d.water>0){d.default={...d.default,schaum:Math.max(d.default.schaum||0,2),zumischer:1,schaumrohr:1};}
+ return all;
 }
 export const variantFor=(d,v='standard')=>d?.variants?.find(x=>x.id===v)||d?.variants?.[0];
 export const eraLabel={ddr:'DDR-Altbestand',old:'Ältere Generation',modern:'Moderne Generation'};

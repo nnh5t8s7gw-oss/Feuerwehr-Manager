@@ -7,5 +7,5 @@ export function itemIconStyle(key){
  const {x,y,w,h,atlas:a}=g;
  const width=90*Math.min(1,w/h),height=90*Math.min(1,h/w);
  const pos=(n,total,size)=>total===size?0:n/(total-size)*100;
- return '--item-w:'+width.toFixed(3)+'%;--item-h:'+height.toFixed(3)+'%;background-image:url(./'+a.src+'?v=0.1.16);background-size:'+(a.width/w*100).toFixed(5)+'% '+(a.height/h*100).toFixed(5)+'%;background-position:'+pos(x,a.width,w).toFixed(5)+'% '+pos(y,a.height,h).toFixed(5)+'%';
+ return '--item-w:'+width.toFixed(3)+'%;--item-h:'+height.toFixed(3)+'%;background-image:url(./'+a.src+'?v=0.1.18);background-size:'+(a.width/w*100).toFixed(5)+'% '+(a.height/h*100).toFixed(5)+'%;background-position:'+pos(x,a.width,w).toFixed(5)+'% '+pos(y,a.height,h).toFixed(5)+'%';
 }

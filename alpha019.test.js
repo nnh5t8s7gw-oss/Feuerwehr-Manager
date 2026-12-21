@@ -40,10 +40,10 @@ test('Alle Einsatztypen: Fehlalarm erst bei Ankunft erkennbar, Kontrolle 5–15 
   E.finish(s,c,E.time(s));assert.equal(s.money,start+c.report.reward);
  }
 });
-test('Geringere Lage reduziert Bedarf und Einsatzzeit, Auszahlung unverändert',()=>{
+test('Geringere Lage reduziert Bedarf, Einsatzzeit und Vergütung',()=>{
  const s=setup(),{c,v,arrival}=launch(s,'b2',{outcome:'minor'});step(s,arrival);
  assert.equal(c.actual,'minor');const d=effectiveIncident(c),base=incidents.find(d=>d.id==='b2');assert.ok(d.minutes<base.minutes);assert.ok(d.crew<base.crew);assert.ok(d.water<base.water);
- step(s,c.end+60*M);assert.equal(c.phase,'done');assert.equal(c.report.reward,750);
+ step(s,c.end+60*M);assert.equal(c.phase,'done');assert.ok(c.report.reward>=600&&c.report.reward<=990);assert.equal(c.report.rewardBreakdown.tariff,1200);
 });
 test('Dynamische Erhöhung F01 → F02 mit echter Nachalarmierung, eigene Verstärkung deckt Bedarf',()=>{
  const s=setup(),extra=addUnit(s),{c,v,arrival}=launch(s,'b1',{outcome:'escalated'});step(s,arrival);
@@ -52,21 +52,21 @@ test('Dynamische Erhöhung F01 → F02 mit echter Nachalarmierung, eigene Verst�
  assert.equal(c.actual,'escalated');assert.equal(incidentKeyword(c),'F02');assert.equal(c.supportState,'waiting');assert.equal(c.supportDeadline,at+15*M);
  E.dispatch(s,c,extra);step(s,extra.until);step(s,extra.until);
  assert.equal(extra.status,'onscene');assert.equal(c.supportState,null);assert.equal(E.assess(s,c).deficit,0);
- step(s,c.end);assert.equal(c.report.outcome,'escalated');assert.equal(c.report.reward,750);assert.ok(!c.external.includes('Nachbarfeuerwehr'));
+ step(s,c.end);assert.equal(c.report.outcome,'escalated');assert.ok(c.report.reward>=912&&c.report.reward<=1358);assert.ok(c.report.rewardBreakdown.factor>=1.4);assert.ok(!c.external.includes('Nachbarfeuerwehr'));
 });
 test('Erhöhung F02 → F03 und TH2 → TH3, externe Hilfe nach 15 Minuten falls keine eigenen Kräfte nachgefordert',()=>{
- for(const [k,keyword,reward] of [['b2','F03',1500],['th2','TH3',2000]]){
+ for(const [k,keyword,tariff] of [['b2','F03',1200],['th2','TH3',1800]]){
   const s=setup(),{c,arrival}=launch(s,k,{outcome:'escalated'});step(s,arrival);step(s,c.escalateAt);
   assert.equal(incidentKeyword(c),keyword);assert.equal(c.supportState,'waiting');const deadline=c.supportDeadline;
   step(s,deadline);assert.equal(c.supportState,'enroute');assert.equal(c.supportAt,deadline+15*M);
   step(s,c.supportAt);assert.equal(c.supportState,'arrived');assert.equal(c.phase,'working');step(s,c.end);
-  assert.equal(c.report.reward,reward);assert.ok(c.report.external.includes('Nachbarfeuerwehr'));
+  assert.equal(c.report.rewardBreakdown.tariff,tariff);assert.ok(c.report.reward>=Math.round(tariff*1.4025)&&c.report.reward<=Math.round(tariff*1.8975*1.1)+1);assert.ok(c.report.external.includes('Nachbarfeuerwehr'));
  }
 });
 test('Abbruch während der Anfahrt: Wende an aktueller Position, gebundene Kräfte frei, keine Materialkosten',()=>{
  const s=setup(),{c,v,arrival}=launch(s,'b1',{outcome:'false',cancel:true}),start=s.money,original=fallbackRoute(s.stations[0].pos,c.pos),load={...v.load};
  assert.ok(c.cancelAt<v.until&&c.cancelAt>v.driveStart);const at=c.cancelAt,f=(at-v.driveStart)/(v.until-v.driveStart),turn=routePosition(original,f).pos;
- step(s,at);assert.equal(c.phase,'done');assert.equal(c.report.outcome,'cancelled');assert.equal(s.money,start+175);assert.equal(v.status,'returning');assert.equal(v.cancelledRoute,true);
+ step(s,at);assert.equal(c.phase,'done');assert.equal(c.report.outcome,'cancelled');assert.equal(s.money,start+325);assert.equal(v.status,'returning');assert.equal(v.cancelledRoute,true);
  const last=v.route.points.at(-1);assert.ok(Math.abs(last[0]-turn[0])<1e-8&&Math.abs(last[1]-turn[1])<1e-8);assert.ok(v.until>at);assert.ok(v.until-at<(arrival-at)*2+2000);
  step(s,v.until);assert.equal(v.status,'ready');assert.deepEqual(v.load,load);assert.ok(s.people.every(p=>!p.busy));
 });

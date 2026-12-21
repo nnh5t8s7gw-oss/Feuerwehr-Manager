@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from './engine.js';
+import * as F from './economy.js';
+import {incidents} from './data.js';
+import {incidentNotifications,notificationEvents,notificationExamples} from './notifications.js';
+test('Every type has a tariff; fixed fixtures independently check all factors and bonuses',()=>{
+ assert.equal(Object.keys(F.PAYOUTS).length,incidents.length);
+ assert.ok(incidents.every(d=>F.rewardFor(d)>0));
+ const quote=(actual,factor,quality=100,doorKit=false,type='b1')=>F.rewardBreakdown({type,actual,plan:{factor}},quality,doorKit);
+ assert.equal(quote('confirmed',1).reward,715);
+ assert.equal(quote('confirmed',.85,50).reward,553);
+ assert.equal(quote('confirmed',1.15,100).reward,823);
+ assert.equal(quote('minor',.6).reward,429);
+ assert.equal(quote('escalated',1).reward,1180);
+ assert.equal(quote('false',1.15).reward,325);
+ assert.equal(quote('cancelled',.85).reward,325);
+ assert.equal(quote('confirmed',1,95).reward,683);
+ assert.equal(quote('confirmed',1,89).reward,650);
+ const door=quote('confirmed',1,100,true,'door');
+ assert.equal(door.baseReward,550);assert.equal(door.doorKitBonus,55);assert.equal(door.reward,605);
+ assert.equal(quote('false',1,100,true,'door').reward,250);
+ assert.equal(quote('confirmed',1,100,true,'b1').doorKitBonus,0);
+ assert.deepEqual(F.regularRewardRange(incidents.find(d=>d.id==='b1')),[553,823]);
+});
+test('An archived legacy report and its accounting survive migration without recalculation',()=>{
+ const s=E.createGame(),c=E.createCall(s,'b1',{outcome:'confirmed'}),before=s.money;
+ c.actual='confirmed';c.plan.factor=1;E.finish(s,c,E.time(s));
+ const snapshot=JSON.parse(JSON.stringify(s));delete snapshot.calls[0].report.rewardBreakdown;snapshot.calls[0].report.reward=350;
+ snapshot.finance.entries[0].amount=350;snapshot.finance.entries[0].balance=before+350;snapshot.money=before+350;
+ const migrated=E.migrateGame(snapshot);E.finish(migrated,migrated.calls[0],E.time(migrated));
+ assert.equal(migrated.calls[0].report.reward,350);assert.equal(migrated.money,before+350);assert.equal(migrated.finance.entries.filter(e=>e.category==='Einsatzvergütung').length,1);
+});
+test('Real simulation generates alarm, situation, escalation, actionable shortage and completion; stable event IDs',()=>{
+ const s=E.createGame(),at=E.time(s),v=s.vehicles[0];s.people.forEach(p=>{p.start=-1;p.home=[...s.pos];p.work=[...s.pos]});
+ const c=E.createCall(s,'b1',{outcome:'escalated',cancel:false,at});
+ c.address='Teststraße 1, Teststadt';
+ const first=incidentNotifications(c);assert.equal(first.length,1);assert.equal(first[0].kind,'alarm');assert.match(first[0].body,/Teststraße/);assert.doesNotMatch(first[0].body,/Nachforderung|verschärft/);
+ E.dispatch(s,c,v);E.tick(s,v.until,false);E.tick(s,v.until,false);E.tick(s,c.escalateAt,false);
+ const messages=incidentNotifications(c);assert.ok(messages.some(e=>e.kind==='situation'));assert.ok(messages.some(e=>e.kind==='escalation'&&e.title.includes('F02')));
+ const req=messages.find(e=>e.kind==='reinforcement');assert.equal(req.requiresAction,true);assert.match(req.body,/Fahrzeuge: 1 \/ 2/);assert.match(req.body,/15 Minuten/);
+ assert.equal(messages.filter(e=>e.kind==='reinforcement').length,1);
+ assert.ok(messages.every(e=>e.callId===c.id));assert.ok(!messages.some(e=>e.title.includes('Status 3')));
+ E.tick(s,c.supportDeadline,false);E.tick(s,c.supportAt,false);E.tick(s,c.end,false);
+ const all=incidentNotifications(c);assert.ok(all.some(e=>e.kind==='complete'&&e.body.includes('Vergütung')));
+ assert.deepEqual(all.map(e=>e.id),incidentNotifications(JSON.parse(JSON.stringify(c))).map(e=>e.id));assert.equal(new Set(all.map(e=>e.id)).size,all.length);
+ assert.deepEqual(notificationEvents(s,{after:c.at}).map(e=>e.id),all.slice(1).map(e=>e.id));
+});
+test('Preview is fictional and complete; cancellation avoids duplicate completion',()=>{
+ const preview=notificationExamples();assert.deepEqual(preview.map(n=>n.kind),['alarm','situation','escalation','reinforcement','complete']);
+ assert.ok(preview.every(n=>n.body.includes('Musterstraße')&&n.callId==='preview'));
+ const c={id:'cancel',type:'door',at:10,radio:[{at:20,source:'Leitstelle · Einsatzabbruch',text:'Abbruch'},{at:20,source:'Einsatzleitung · Abschluss',text:'Abbruch'}],report:{outcome:'cancelled',reward:250}};
+ assert.deepEqual(incidentNotifications(c).map(n=>n.kind),['alarm','cancelled']);
+});

@@ -157,3 +157,8 @@ button.room-card:hover{border-color:#e66a75;background:#263142}
 @media(min-width:851px) and (max-width:1120px){.inventory-layout{grid-template-columns:1fr}}
 @media(max-width:850px){.inventory-layout{grid-template-columns:1fr}}
 @media(max-width:450px){.material-icon{width:41px;height:41px}.material-info{gap:7px}.line.material-row{gap:5px}.line-actions.material-actions{gap:4px}.material-actions button.material-buy{min-width:32px;min-height:34px;padding:6px}.material-qty{min-width:28px}.material-name strong{font-size:12px}.material-name small{font-size:10px}.material-section h3{font-size:12px}.material-actions .square{width:30px;min-width:30px;padding:6px}}
+
+/* Local preview of system notifications, not a notification permission dialog. */
+.push-preview{border:1px solid #495669;background:#202936;border-radius:16px;padding:13px 15px;margin-top:12px;box-shadow:0 2px 6px #0002}
+.push-preview-app{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#c0cbd9;font-size:.83rem}.push-preview-app img{width:24px;height:24px;border-radius:6px}.push-preview-app small{margin-left:auto}.push-preview p{margin:6px 0;line-height:1.45;overflow-wrap:anywhere}.push-preview>small{color:#a7bfdf}.push-urgent{border-left:4px solid #ee6969}
+.material-symbol{font-size:1.55rem;font-weight:800;color:#e5eaf2;display:grid;place-items:center}

@@ -20,7 +20,7 @@ test('Alle HTML-, Manifest- und Modulreferenzen liegen im Hauptverzeichnis',()=>
   for(const match of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))check(match[1]);
   const manifest=JSON.parse(read('manifest.webmanifest'));
   [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(i=>i.src)].forEach(check);
-  for(const name of ['app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js','vehicle-catalog.js','side-vehicle-atlases.js','item-graphics.js','view-refresh.js']){
+  for(const name of ['notifications.js','logistics.js','app.js','engine.js','data.js','routing.js','radio.js','vehicle-graphics.js','locations.js','economy.js','dynamics.js','personnel.js','station-graphics.js','vehicle-catalog.js','side-vehicle-atlases.js','item-graphics.js','view-refresh.js']){
     for(const match of read(name).matchAll(/from\s+['"](\.\/[^'"]+)['"]/g))check(match[1]);
   }
   check('./sw.js');
@@ -35,6 +35,6 @@ test('Service Worker installiert alle flachen Ressourcen einschließlich Version
   vm.runInNewContext(read('sw.js'),sandbox);
   let pending;handlers.install({waitUntil:p=>{pending=p}});await pending;
   assert.ok(skipped);
-  precached.forEach(check);for(const n of readdirSync(root).filter(n=>n.startsWith('seite-fahrzeuge-')&&n.endsWith('.webp')))assert.ok(precached.includes('./'+n+'?v=0.1.16'),n);
-  for(const path of ['./item-graphics.js?v=0.1.16','./material-brand.webp?v=0.1.16','./material-th.webp?v=0.1.16','./material-korrektur.webp?v=0.1.16','./view-refresh.js?v=0.1.16','./app.js?v=0.1.16','./economy.js?v=0.1.16','./dynamics.js?v=0.1.16','./personnel.js?v=0.1.16','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.16','./routing.js?v=0.1.16','./radio.js?v=0.1.16','./vehicle-graphics.js?v=0.1.16','./locations.js?v=0.1.16','./data.js?v=0.1.16','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.16','./style.css?v=0.1.16','./room-art.png?v=0.1.16','./halle-seitenansicht.webp?v=0.1.16','./side-vehicle-atlases.js?v=0.1.16','./station-graphics.js?v=0.1.16'])assert.ok(precached.includes(path),path);
+  precached.forEach(check);for(const n of readdirSync(root).filter(n=>n.startsWith('seite-fahrzeuge-')&&n.endsWith('.webp')))assert.ok(precached.includes('./'+n+'?v=0.1.18'),n);
+  for(const path of ['./notifications.js?v=0.1.18','./notifications.js','./item-graphics.js?v=0.1.18','./material-brand.webp?v=0.1.18','./material-th.webp?v=0.1.18','./material-korrektur.webp?v=0.1.18','./view-refresh.js?v=0.1.18','./app.js?v=0.1.18','./economy.js?v=0.1.18','./dynamics.js?v=0.1.18','./personnel.js?v=0.1.18','./personnel.js','./dynamics.js','./economy.js','./engine.js?v=0.1.18','./routing.js?v=0.1.18','./radio.js?v=0.1.18','./vehicle-graphics.js?v=0.1.18','./locations.js?v=0.1.18','./data.js?v=0.1.18','./engine.js','./data.js','./icon-192.png','./icon-512.png','./manifest.webmanifest?v=0.1.18','./style.css?v=0.1.18','./room-art.png?v=0.1.18','./halle-seitenansicht.webp?v=0.1.18','./side-vehicle-atlases.js?v=0.1.18','./station-graphics.js?v=0.1.18'])assert.ok(precached.includes(path),path);
 });

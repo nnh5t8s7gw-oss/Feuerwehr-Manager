@@ -1,18 +1,19 @@
-import {variantFor} from './vehicle-catalog.js?v=0.1.16';
-import * as P from './personnel.js?v=0.1.16';
-import {makePlan,legacyPlan,effectiveIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.16';
-import * as F from './economy.js?v=0.1.16';
-import {chooseLocation,canLocate} from './locations.js?v=0.1.16';
-import {travelMs,tripProgress,fallbackRoute,prefixRoute} from './routing.js?v=0.1.16';
-import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.16';
-import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.16';
+import * as L from './logistics.js?v=0.1.18';
+import {variantFor} from './vehicle-catalog.js?v=0.1.18';
+import * as P from './personnel.js?v=0.1.18';
+import {makePlan,legacyPlan,effectiveIncident,planningIncident,incidentKeyword,incidentName,upgradeKeyword,outcomeScene} from './dynamics.js?v=0.1.18';
+import * as F from './economy.js?v=0.1.18';
+import {chooseLocation,canLocate} from './locations.js?v=0.1.18';
+import {travelMs,tripProgress,fallbackRoute,prefixRoute,km} from './routing.js?v=0.1.18';
+import {radioEvent,arrivalText,closingText,markRead,chooseScene} from './radio.js?v=0.1.18';
+import {H,D,VEHICLE_DELIVERY_MS,rooms,items,vehicles,courses,incidents,jobs,first,last,locs} from './data.js?v=0.1.18';
 export const id=()=>Math.random().toString(36).slice(2,10);
 export const pick=a=>a[Math.floor(Math.random()*a.length)];
 export const lookup=(a,k)=>a.find(x=>x.id===k);
 export const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 export const time=s=>Date.now()+s.offset;
 export const station=(s,k)=>s.stations.find(x=>x.id===k);
-export const vdef=v=>lookup(vehicles,v.type);
+export const vdef=v=>v?lookup(vehicles,v.type):undefined;
 export const capacity=(st,r)=>st.rooms.filter(x=>x.type===r||r==='lager'&&x.type==='lagerGross').reduce((n,x)=>n+(lookup(rooms,x.type)?.cap||1),0);
 export const members=(s,k)=>s.people.filter(p=>p.station===k);
 export const fleet=(s,k)=>s.vehicles.filter(v=>v.station===k);
@@ -80,7 +81,7 @@ export function migrateGame(s){
  s.initialAlarmPending??=false;
  initIncidentPace(s);
  for(const v of s.vehicles){v.variant??='standard';v.source??='legacy';v.chassis??=variantFor(vdef(v),v.variant)?.chassis;v.boughtPrice??=vdef(v)?.price||0;}
- syncGarageSlots(s);
+ initLogistics(s);syncGarageSlots(s);
  return s;
 }
 export function equipStation(s,st){
@@ -181,7 +182,7 @@ export function createGame(city='Hettstedt',pos=locs.Hettstedt,mode='takeover'){
  if(mode==='takeover'||mode==='takeover-old'){st.rooms=['halle','halle','spind','spind','schule','hof','lager','kleider','buero','funk','werkstatt','schlauch','as'].map((type,i)=>({id:id(),type,x:i%5,y:Math.floor(i/5)}));st.stock={psa:8,b:12,c:10,pa:4,rohr:3,kegel:8,binder:5,trage:1};for(let i=0;i<15;i++){let p=person(st,true,i);if(i<9){p.home=[st.pos[0]+(Math.random()-.5)*.008,st.pos[1]+(Math.random()-.5)*.008];p.work=[...p.home];p.release=true;}s.people.push(p);}let v=makeVehicle(st,'hlf',true);v.condition=68;s.vehicles.push(v);s.aao.b1=[v.id];s.aao.b2=[v.id];
  if(mode==='takeover-old'){s.vehicles=[];const a=makeVehicle(st,'w50-tlf16',true),b=makeVehicle(st,'barkas-klf',true);a.condition=54;b.condition=64;a.source=b.source='inherited';a.boughtPrice=b.boughtPrice=0;a.load.pa=1;b.load.c=3;s.vehicles.push(a,b);s.aao.b1=[a.id];s.aao.b2=[a.id,b.id];}else{v.source='inherited';v.boughtPrice=0;}
  }else{equipStation(s,st);s.applications.push(person(st,false,0),person(st,true,1),person(st,true,3));}
- F.initEconomy(s);P.initPersonnel(s);syncGarageSlots(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;
+ F.initEconomy(s);P.initPersonnel(s);initLogistics(s);syncGarageSlots(s);F.mail(s,'info','Willkommen in '+city,'Dein Feuerwehrhaushalt steht bereit. Zuschüsse und Betriebskosten werden alle 24 Stunden gebucht.');log(s,'Spielstand erstellt. Willkommen in '+city+'.');return s;
 }
 export function addRoom(s,st,type,x,y){let r=lookup(rooms,type);if(!roomAllowed(st,type))throw Error('Dieser Raum ist für die Einrichtung nicht verfügbar.');if(st.rooms.some(r=>r.x===x&&r.y===y))throw Error('Feld bereits belegt.');F.purchaseCost(s,r.price,'Gebäude',st.name+' · '+roomName(st,type),'room');st.rooms.push({id:id(),type,x,y});if(type==='halle')syncGarageSlots(s);}
 export function toggleYouth(s,st){
@@ -194,7 +195,7 @@ export function startDrill(s,st){
  if(!st.rooms.some(r=>r.type==='schule')||!members(s,st.id).some(p=>p.q.includes('GF')&&available(s,p)))throw Error('Schulungsraum und verfügbarer Gruppenführer erforderlich.');
  st.lastDrill=time(s);log(s,'Ausbildungsdienst '+st.name+' dokumentiert.');
 }
-export function makeVehicle(st,type,loaded=false,variant='standard'){let d=lookup(vehicles,type),model=variantFor(d,variant);return {id:id(),type,variant:model.id,chassis:model.chassis,source:'new',boughtPrice:d.price,station:st.id,name:d.name,load:loaded?{...d.default}:{},status:'ready',until:0,condition:100,min:Math.min(d.seats, d.seats>=6?6:d.seats),wait:5,requireAGT:false,crew:[],call:null,dirty:{},water:d.water}}
+export function makeVehicle(st,type,loaded=false,variant='standard'){let d=lookup(vehicles,type),model=variantFor(d,variant);return {id:id(),type,variant:model.id,chassis:model.chassis,source:'new',boughtPrice:d.price,station:st.id,name:d.name,load:loaded?{...d.default}:{},status:'ready',until:0,condition:100,min:Math.min(d.seats, d.seats>=6?6:d.seats),wait:5,requireAGT:false,crew:[],call:null,dirty:{},water:d.water,fuel:L.fuelSpec(d,{variant}).capacity}}
 export function renameVehicle(s,v,name){name=String(name??'').trim();if(!name||name.length>80)throw Error('Bitte einen Funkrufnamen mit 1–80 Zeichen eingeben.');if(!s.vehicles.includes(v))throw Error('Fahrzeug nicht gefunden.');v.name=name;return v;}
 // Offers are stored in the save, so refreshing the browser cannot reroll prices or condition.
 export function usedOffers(s,at=time(s)){
@@ -226,14 +227,68 @@ export function buyVehicle(s,st,type,loaded=true,used=false,variant='standard',o
 export function buyUsedOffer(s,st,offerId){const offer=usedOffers(s).find(o=>o.id===offerId&&!o.sold);if(!offer)throw Error('Angebot nicht mehr verfügbar.');return buyVehicle(s,st,offer.type,true,true,offer.variant,offer);}
 export function sellVehicle(s,v){
  if(!s.vehicles.includes(v)||!['ready','limited'].includes(v.status)||v.call||v.crew.length)throw Error('Nur freie, gelieferte Fahrzeuge können verkauft werden.');
- const n=F.salePrice(v);F.book(s,n,'Fahrzeugverkauf',v.name+' verkauft');s.vehicles=s.vehicles.filter(x=>x!==v);for(const k in s.aao)s.aao[k]=s.aao[k].filter(x=>x!==v.id);log(s,v.name+' verkauft.');
+ const n=F.salePrice(v);F.book(s,n,'Fahrzeugverkauf',v.name+' verkauft');s.vehicles=s.vehicles.filter(x=>x!==v);for(const x of s.vehicles)if(x.defaultAttachment===v.id)x.defaultAttachment=null;for(const k in s.aao)s.aao[k]=s.aao[k].filter(x=>x!==v.id);log(s,v.name+' verkauft.');
 }
-export function purchase(s,st,k,n){if(!lookup(items,k))throw Error('Unbekannter Artikel.');if(!Number.isInteger(n)||n<1)throw Error('Ungültige Menge.');if(!capacity(st,'lager'))throw Error('Materiallager erforderlich.');if(sum(st.stock)+sum(st.dirty)+n>capacity(st,'lager'))throw Error('Lager voll.');cost(s,lookup(items,k).price*n,'Material',n+' × '+lookup(items,k).name+' · '+st.name);st.stock[k]=(st.stock[k]||0)+n;}
+export function initLogistics(s){
+ s.aftercareMode??='auto';s.materialOrders??=[];s.materialTransfers??=[];
+ for(const st of s.stations){st.minimum??={};st.lowStock??={};}
+ for(const p of s.people)if(!Object.hasOwn(p,'trailerLicense'))p.trailerLicense=p.license==='C'&&p.q.includes('MA')?'CE':null;
+ for(const v of s.vehicles){const d=vdef(v);v.fuel??=L.fuelSpec(d,v).capacity;v.pending??={};v.dirty??={};}
+ return s;
+}
+export function occupiedStock(s,st){return sum(st.stock)+sum(st.dirty)+sum(st.cleanBatch)+(s.materialOrders||[]).filter(o=>o.station===st.id).reduce((n,o)=>n+sum(o.items),0)+(s.materialTransfers||[]).filter(o=>o.to===st.id).reduce((n,o)=>n+o.n,0);}
+export function orderMaterial(s,st,cart,at=time(s)){
+ initLogistics(s);if(!s.stations.includes(st)||!capacity(st,'lager'))throw Error('Materiallager erforderlich.');
+ const entries=Object.entries(cart).filter(([,n])=>n!==0);if(!entries.length||entries.some(([k,n])=>!lookup(items,k)||!Number.isInteger(n)||n<1))throw Error('Ungültiger Warenkorb.');
+ const quantity=entries.reduce((a,[,n])=>a+n,0),price=entries.reduce((a,[k,n])=>a+lookup(items,k).price*n,0);
+ if(occupiedStock(s,st)+quantity>capacity(st,'lager'))throw Error('Lager voll.');
+ F.book(s,-price,'Material','Materialbestellung · '+st.name,at);s.materialOrders.push({id:id(),station:st.id,items:Object.fromEntries(entries),at:at+15*60000});
+}
+export function scheduleTransfer(s,from,to,k,n,dirty=false,at=time(s)){
+ initLogistics(s);if(!from||!to||from===to||!s.stations.includes(from)||!s.stations.includes(to)||!lookup(items,k)||!Number.isInteger(n)||n<1||(from[dirty?'dirty':'stock'][k]||0)<n||occupiedStock(s,to)+n>capacity(to,'lager'))throw Error('Transfer nicht möglich.');
+ from[dirty?'dirty':'stock'][k]-=n;
+ s.materialTransfers.push({id:id(),from:from.id,to:to.id,k,n,dirty,at:at+Math.max(10,Math.ceil(km(from.pos,to.pos)*2))*60000});
+}
+export function setMinimum(s,st,k,n){if(!lookup(items,k)||!Number.isInteger(n)||n<0||n>capacity(st,'lager'))throw Error('Ungültiger Mindestbestand.');st.minimum??={};st.minimum[k]=n;}
+function tickLogistics(s,at){
+ initLogistics(s);
+ for(const o of s.materialOrders.filter(o=>o.at<=at)){const st=station(s,o.station);if(st){for(const [k,n] of Object.entries(o.items))st.stock[k]=(st.stock[k]||0)+n;F.mail(s,'info','Material geliefert','Bestellung für '+st.name+' eingetroffen.',{},o.at);}}
+ s.materialOrders=s.materialOrders.filter(o=>o.at>at);
+ for(const o of s.materialTransfers.filter(o=>o.at<=at)){const st=station(s,o.to);if(st){const target=st[o.dirty?'dirty':'stock'];target[o.k]=(target[o.k]||0)+o.n;F.mail(s,'info','Materialtransport eingetroffen',o.n+' × '+lookup(items,o.k).name+' an '+st.name,{},o.at);}}
+ s.materialTransfers=s.materialTransfers.filter(o=>o.at>at);
+ for(const st of s.stations)for(const [k,n] of Object.entries(st.minimum)){const low=(st.stock[k]||0)<n;if(low&&!st.lowStock[k])F.mail(s,'info','Mindestbestand unterschritten',st.name+' · '+lookup(items,k).name+': '+(st.stock[k]||0)+' / '+n,{},at);st.lowStock[k]=low;}
+}
+export const fuelPercent=v=>L.fuelPercent(vdef(v),v);
+export const vehicleFuelStatus=v=>L.fuelStatus(vdef(v),v);
+function spendFuel(v,n){if(!vdef(v)?.trailer)v.fuel=Math.max(0,Math.round(((v.fuel??L.fuelSpec(vdef(v),v).capacity)-n)*100)/100);}
+function topUpFuel(s,v,at,strict=true){
+ const cap=L.fuelSpec(vdef(v),v).capacity,amount=Math.max(0,cap-(v.fuel??cap)),price=Math.ceil(amount*L.FUEL_PRICE);
+ if(!cap||!amount)return false;if(s.money<price){if(strict)throw Error('Nicht genug Guthaben für Betankung.');return false;}
+ F.book(s,-price,'Kraftstoff',v.name+' · '+amount.toFixed(1)+' l Diesel',at);v.fuel=cap;return true;
+}
+export function refuel(s,v,at=time(s)){
+ if(!s.vehicles.includes(v)||v.call||!['ready','limited','post'].includes(v.status)||vdef(v).trailer)throw Error('Fahrzeug nicht verfügbar.');
+ if(!topUpFuel(s,v,at))throw Error('Tank ist bereits voll.');
+ v.limitedAfter=!!(sum(v.pending)||sum(v.dirty)||v.needsCleaning||sum(v.cleanTools)||v.water<vdef(v).water);v.status='cleaning';v.until=at+5*60000;
+}
+export function availableAttachments(s,v){
+ if(!v)return [];return s.vehicles.filter(a=>a!==v&&a.station===v.station&&!a.call&&!a.towedBy&&['ready','limited'].includes(a.status)&&a.condition>=20&&L.attachmentCompatible(vdef(v),vdef(a)));
+}
+export function setAttachment(s,v,key){
+ if(v.call||!['ready','limited'].includes(v.status))throw Error('Fahrzeug nicht verfügbar.');
+ if(key&&!availableAttachments(s,v).some(a=>a.id===key))throw Error('Kein passender Anhänger / Abrollbehälter.');
+ v.defaultAttachment=key||null;
+}
+const currentAttachment=(s,v)=>s.vehicles.find(a=>a.id===v.towId&&a.towedBy===v.id);
+function mirrorAttachment(s,v){
+ const a=currentAttachment(s,v);if(a){a.status=v.status;a.until=v.until;}
+}
+export function purchase(s,st,k,n){if(!lookup(items,k))throw Error('Unbekannter Artikel.');if(!Number.isInteger(n)||n<1)throw Error('Ungültige Menge.');if(!capacity(st,'lager'))throw Error('Materiallager erforderlich.');if(occupiedStock(s,st)+n>capacity(st,'lager'))throw Error('Lager voll.');cost(s,lookup(items,k).price*n,'Material',n+' × '+lookup(items,k).name+' · '+st.name);st.stock[k]=(st.stock[k]||0)+n;}
 export function transferMaterial(s,from,to,k,n){
- if(!from||!to||from===to||!s.stations.includes(from)||!s.stations.includes(to)||!lookup(items,k)||!Number.isInteger(n)||n<1||(from.stock[k]||0)<n||sum(to.stock)+sum(to.dirty)+n>capacity(to,'lager'))throw Error('Transfer nicht möglich.');
+ if(!from||!to||from===to||!s.stations.includes(from)||!s.stations.includes(to)||!lookup(items,k)||!Number.isInteger(n)||n<1||(from.stock[k]||0)<n||occupiedStock(s,to)+n>capacity(to,'lager'))throw Error('Transfer nicht möglich.');
  from.stock[k]-=n;to.stock[k]=(to.stock[k]||0)+n;log(s,'Materialtransfer an '+to.name);
 }
-export function moveLoad(s,v,k,delta){let st=station(s,v.station),d=vdef(v),it=lookup(items,k);if(!it||k==='psa'||!Number.isInteger(delta)||delta===0)throw Error('Ungültige Beladung.');if(!['ready','limited'].includes(v.status))throw Error('Fahrzeug derzeit nicht verfügbar.');if(delta>0&&(st.stock[k]||0)<delta)throw Error('Nicht genug Material im Lager.');if((v.load[k]||0)+delta<0)throw Error('Nicht auf dem Fahrzeug.');let next={...v.load,[k]:(v.load[k]||0)+delta};let w=Object.entries(next).reduce((a,[k,n])=>a+lookup(items,k).kg*n,0),l=Object.entries(next).reduce((a,[k,n])=>a+lookup(items,k).l*n,0);if(w>d.kg||l>d.l)throw Error('Beladungsgrenze überschritten.');if(delta<0&&sum(st.stock)+sum(st.dirty)-delta>capacity(st,'lager'))throw Error('Lager voll.');v.load=next;st.stock[k]=(st.stock[k]||0)-delta;if(delta>0&&v.pending?.[k]){v.pending[k]=Math.max(0,v.pending[k]-delta);}}
+export function moveLoad(s,v,k,delta){let st=station(s,v.station),d=vdef(v),it=lookup(items,k);if(!it||k==='psa'||!Number.isInteger(delta)||delta===0)throw Error('Ungültige Beladung.');if(!['ready','limited'].includes(v.status))throw Error('Fahrzeug derzeit nicht verfügbar.');if(delta>0&&!L.loadAllowed(d,k))throw Error('Artikel für diesen Fahrzeugtyp nicht vorgesehen.');if(delta>0&&(st.stock[k]||0)<delta)throw Error('Nicht genug Material im Lager.');if(delta<0&&(v.load[k]||0)+delta<(v.cleanTools?.[k]||0))throw Error('Benutzte Geräte zuerst reinigen.');if((v.load[k]||0)+delta<0)throw Error('Nicht auf dem Fahrzeug.');let next={...v.load,[k]:(v.load[k]||0)+delta};let w=Object.entries(next).reduce((a,[k,n])=>a+lookup(items,k).kg*n,0),l=Object.entries(next).reduce((a,[k,n])=>a+lookup(items,k).l*n,0);if(w>d.kg||l>d.l)throw Error('Beladungsgrenze überschritten.');if(delta<0&&occupiedStock(s,st)-delta>capacity(st,'lager'))throw Error('Lager voll.');v.load=next;st.stock[k]=(st.stock[k]||0)-delta;if(delta>0&&v.pending?.[k]){v.pending[k]=Math.max(0,v.pending[k]-delta);}}
 export function accept(s,p,st){if(!s.applications.includes(p))throw Error('Antrag bereits bearbeitet.');if(st.type==='ftz')throw Error('Mitglieder einer Feuerwache zuweisen.');if(members(s,st.id).length>=capacity(st,'spind'))throw Error('Kein freier Spind.');if(!st.rooms.some(r=>r.type==='kleider')||(st.stock.psa||0)<1)throw Error('Kleiderkammer und 1 PSA im Lager erforderlich.');st.stock.psa--;p.station=st.id;p.until=time(s)+D;p.joined=time(s);P.initMember(p,p.joined,false);s.people.push(p);s.applications=s.applications.filter(x=>x.id!==p.id);F.closeApplicant(s,p,'approved');log(s,p.name+' aufgenommen – 24 Stunden Eingliederung.')}
 export function available(s,p,at=time(s)){if(p.until>at||p.injured>at||p.vacation>at||p.busy)return false;let d=new Date(at),h=d.getHours()+d.getMinutes()/60;let working=d.getDay()%6!==0&&p.start>=0&&(p.start<p.end?h>=p.start&&h<p.end:h>=p.start||h<p.end);return !working||p.release&&distance(p.work,station(s,p.station).pos)<6}
 export function courseFacility(s,c,p=null){
@@ -249,22 +304,22 @@ export function trainingQuote(s,p,k){
  return {instructor,price:F.coursePrice(c,!!instructor),duration:P.trainingDuration(s,p,c,instructor)};
 }
 export function train(s,p,k){
- let c=lookup(courses,k);if(!c)throw Error('Lehrgang nicht gefunden.');if(p.busy||p.until>time(s)||p.injured>time(s)||p.vacation>time(s))throw Error('Mitglied nicht verfügbar.');if(p.q.includes(k)||!c.req.every(q=>p.q.includes(q)))throw Error('Voraussetzungen nicht erfüllt.');
+ let c=lookup(courses,k);if(!c)throw Error('Lehrgang nicht gefunden.');if(p.busy||p.until>time(s)||p.injured>time(s)||p.vacation>time(s))throw Error('Mitglied nicht verfügbar.');if((k==='CE'&&p.license!=='C')||(k==='BE'&&p.trailerLicense)||(k==='CE'&&p.trailerLicense==='CE')||p.q.includes(k)||!c.req.every(q=>p.q.includes(q)))throw Error('Voraussetzungen nicht erfüllt.');
  let facility=courseFacility(s,c,p);if(c.place!=='land'&&(!facility||c.place!=='site'&&!facility.rooms.some(r=>r.type==='schule')))throw Error(c.place==='site'?'Eine eigene Feuerwache ist für die Standortausbildung erforderlich.':'Passende Ausbildungsstätte mit Schulungsraum erforderlich.');
  const quote=trainingQuote(s,p,k),instructor=quote.instructor;cost(s,quote.price,'Ausbildung',p.name+' · '+c.name);
  let tr={id:id(),p:p.id,k,end:time(s)+quote.duration,instructor:instructor?.id||null,facility:facility?.id||null};p.busy=tr.id;if(instructor)instructor.busy=tr.id;s.training.push(tr);log(s,p.name+' beginnt '+c.name);
 }
 export function createCall(s,k,options={}){let eligible=incidents.filter(i=>!i.unlock||s.people.some(p=>p.q.includes(i.unlock)));let d=k?lookup(eligible,k):pick(eligible.filter(i=>canLocate(s,i.id)));if(!d)throw Error('Einsatz noch nicht freigeschaltet.');let call={id:id(),type:d.id,at:options.at??time(s),...chooseLocation(s,d.id),scene:null,phase:'alarm',readCount:0,info:false,revealed:false,vehicles:[],end:0,report:null,external:d.external?[d.external]:[],nextSupport:0};call.plan=makePlan(d.id,options);call.scene=chooseScene(d.id,call.kind);s.calls.unshift(call);if(s.incidentPace!=='realistic')s.nextCall=null;log(s,'Alarm: '+d.name);if(s.alarmMode==='auto'){for(let vid of s.aao[d.id]||[]){try{dispatch(s,call,s.vehicles.find(v=>v.id===vid),null,call.at)}catch{}}}return call}
 // The same non-mutating crew selection is used by dispatch and automatic capacity checks.
-export function planCrew(s,v,at=time(s),chosen=null,excluded=new Set()){
- if(!v||!['ready','limited'].includes(v.status)||v.call||vdef(v)?.trailer||v.condition<20||!vdef(v))throw Error('Fahrzeug nicht alarmierbar.');
+export function planCrew(s,v,at=time(s),chosen=null,excluded=new Set(),attachment=null){
+ if(!v||!['ready','limited'].includes(v.status)||v.call||vdef(v)?.trailer||v.condition<20||!vdef(v)||vehicleFuelStatus(v)==='empty')throw Error('Fahrzeug nicht alarmierbar.');
  const st=station(s,v.station),def=vdef(v);
  if(!st||st.type==='ftz')throw Error('Einsatzfahrzeuge müssen einer Feuerwache zugeordnet sein.');
  let pool=members(s,v.station).filter(p=>!excluded.has(p.id)&&available(s,p,at)&&p.q.includes('TM')&&(!chosen||chosen.includes(p.id)));
  const factor=P.organizationFactor(s,v.station);
  const arrival=p=>{let h=new Date(at).getHours(),working=new Date(at).getDay()%6!==0&&p.start>=0&&(p.start<p.end?h>=p.start&&h<p.end:h>=p.start||h<p.end);return Math.max(1,(distance(working?p.work:p.home,st.pos)*2+1)*factor)};
  pool=pool.filter(p=>arrival(p)<=v.wait);
- const driver=pool.find(p=>p.q.includes('MA')&&(def.drive==='B'||p.license==='C')),leader=pool.find(p=>p.id!==driver?.id&&(p.q.includes('GF')||def.seats<=3&&p.q.includes('TF')));
+ const driver=pool.find(p=>p.q.includes('MA')&&(def.drive==='B'||p.license==='C')&&(!attachment||L.attachLicense(p,def,vdef(attachment)))),leader=pool.find(p=>p.id!==driver?.id&&(p.q.includes('GF')||def.seats<=3&&p.q.includes('TF')));
  if(!driver||!leader)throw Error('Maschinist/Fahrer oder Einheitsführer fehlt.');
  const sorted=pool.filter(p=>p.id!==driver.id&&p.id!==leader.id).sort((a,b)=>Number(b.q.includes('AGT'))-Number(a.q.includes('AGT')));
  const crew=[driver,leader,...sorted].slice(0,def.seats);
@@ -272,23 +327,29 @@ export function planCrew(s,v,at=time(s),chosen=null,excluded=new Set()){
  if(v.requireAGT&&crew.filter(p=>p.q.includes('AGT')).length<2)throw Error('Atemschutzbesatzung fehlt.');
  const delay=Math.max(...crew.map(arrival))*60000;
  if(delay>v.wait*60000)throw Error('Besatzung erreicht die Wache nicht innerhalb der Wartezeit.');
- return {crew,delay};
+ return {crew,delay:delay+(attachment?60000:0)};
 }
 function dispatchSnapshot(s,v,crew,at){return {id:v.id,name:v.name,type:vdef(v)?.name||v.type,station:station(s,v.station)?.name||'',at,crew:crew.map(p=>({id:p.id,name:p.name,quals:[...p.q]}))};}
-export function dispatch(s,c,v,chosen=null,at=time(s)){
+export function dispatch(s,c,v,chosen=null,at=time(s),attachmentId=undefined){
  if(!s.calls.includes(c)||c.phase==='done'||c.actual==='false'||c.actual==='cancelled')throw Error('Fahrzeug nicht alarmierbar.');
- const {crew,delay}=planCrew(s,v,at,chosen);
+ const requested=attachmentId===undefined?v?.defaultAttachment:attachmentId;
+ const attachment=requested?availableAttachments(s,v).find(a=>a.id===requested):null;
+ if(requested&&!attachment)throw Error('Anhänger / Abrollbehälter nicht verfügbar oder ungeeignet.');
+ const {crew,delay}=planCrew(s,v,at,chosen,new Set(),attachment);
+ const spec=L.fuelSpec(vdef(v),v),dist=km(station(s,v.station).pos,c.pos)*1.5,est=L.fuelTrip(vdef(v),v,2*dist,!!attachment)+L.fuelWork(vdef(v),v,lookup(incidents,c.type).minutes,!!vdef(v).water);
+ if((v.fuel??spec.capacity)<est+spec.capacity*.05)throw Error('Kraftstoff für diesen Einsatz nicht ausreichend.');
  crew.forEach(p=>p.busy=v.id);v.crew=crew.map(p=>p.id);v.preMissionStatus=v.status;v.skipAftercare=false;v.cancelledRoute=false;v.status='assembling';v.until=at+delay;v.call=c.id;v.route=null;v.driveStart=null;
  (c.dispatchRecords??=[]).push(dispatchSnapshot(s,v,crew,at));
  radioEvent(c,at,'Alarmierung',v.name+' wurde mit '+crew.length+' Kräften alarmiert. Die Mannschaft sammelt sich an der Wache.');
  if(!c.vehicles.includes(v.id))c.vehicles.push(v.id);
+ if(attachment){v.towId=attachment.id;attachment.towedBy=v.id;attachment.call=c.id;attachment.crew=[];attachment.preMissionStatus=attachment.status;mirrorAttachment(s,v);c.vehicles.push(attachment.id);c.dispatchRecords.push(dispatchSnapshot(s,attachment,[],at));radioEvent(c,at,'Alarmierung',v.name+' rückt mit '+attachment.name+' aus.');}
  if(c.phase==='alarm')c.phase='responding';log(s,v.name+' alarmiert ('+crew.length+' Kräfte).');
 }
 // The Zieh-Fix kit is reusable equipment. Use is represented abstractly by a
 // qualified firefighter and an available kit on a vehicle at this incident.
 export const DOOR_KIT_BONUS=.10;
 function requirements(d,vs,ps){
- const mat={};for(const v of vs)for(const [k,n] of Object.entries(v.load||{}))mat[k]=(mat[k]||0)+n;
+ const mat={};for(const v of vs)for(const [k,n] of Object.entries(v.load||{}))if(L.loadAllowed(vdef(v),k))mat[k]=(mat[k]||0)+Math.max(0,n-(v.cleanTools?.[k]||0));
  const doorKit=d.id==='door'&&(d.need.halligan||0)>0&&(mat.cfixkoffer||0)>0&&ps.some(p=>p.q.includes('TUER'));
  const need={...d.need};if(doorKit){need.halligan--;if(!need.halligan)delete need.halligan;}
  const missing=Object.entries(need).filter(([k,n])=>(mat[k]||0)<n).map(([k,n])=>(lookup(items,k)?.name||k)+': '+(mat[k]||0)+' / '+n);
@@ -296,9 +357,14 @@ function requirements(d,vs,ps){
  if(d.agt&&agt<d.agt)qmiss.push('Atemschutzgeräteträger: '+agt+' / '+d.agt);
  let deficit=missing.length*.23+qmiss.length*.25+Math.max(0,d.crew-ps.length)*.13;
  if(d.water&&water<d.water){missing.push('Löschwasser: '+water+' / '+d.water+' l');deficit+=.25}
- if(d.vehicleMin&&vs.length<d.vehicleMin){missing.push('Fahrzeuge: '+vs.length+' / '+d.vehicleMin);deficit+=.35}
+ const motorCount=vs.filter(v=>!vdef(v)?.trailer).length;
+ if(d.vehicleMin&&motorCount<d.vehicleMin){missing.push('Fahrzeuge: '+motorCount+' / '+d.vehicleMin);deficit+=.35}
  for(const g of d.vehicleGroups||[])if(!vs.some(v=>g.types.includes(v.type))){missing.push('Spezialfahrzeug: '+g.label);deficit+=.35;}
- return {missing,qmiss,crew:ps.length,deficit,vs,ps,mat,water,agt,need,doorKit};
+ const foamRequired=!!d.foam||!!(d.need.schaum&&d.need.zumischer&&d.need.schaumrohr),foamReady=foamRequired&&['schaum','zumischer','schaumrohr'].every(k=>(mat[k]||0)>=(need[k]||1));
+ if(foamRequired&&!foamReady)deficit+=.35;
+ const supportKeys=d.id==='th1'?['besen','schaufel','faltdreieck']:d.name.startsWith('TH')?['faltdreieck','werkzeugkoffer']:['licht'];
+ const supporting=supportKeys.filter(k=>!need[k]&&mat[k]>0);
+ return {missing,qmiss,crew:ps.length,deficit,vs,ps,mat,water,agt,need,doorKit,foamRequired,foamReady,motorCount,supporting};
 }
 export function assess(s,c){
  const d=effectiveIncident(c),vs=c.vehicles.map(k=>s.vehicles.find(v=>v.id===k)).filter(v=>v?.status==='onscene'&&v.call===c.id),ps=vs.flatMap(v=>v.crew.map(k=>s.people.find(p=>p.id===k))).filter(Boolean);
@@ -309,26 +375,27 @@ export const archivedCalls=s=>s.calls.filter(c=>c.phase==='done').sort((a,b)=>(b
 export const PARALLEL_CHANCE=.05;
 export const MAX_ACTIVE_CALLS=2;
 function capacityScore(d,a){
- return Math.max(0,d.crew-a.crew)/(d.crew||1)+Math.max(0,(d.water||0)-a.water)/(d.water||1)+Math.max(0,(d.agt||0)-a.agt)/(d.agt||1)+Math.max(0,(d.vehicleMin||0)-a.vs.length)/(d.vehicleMin||1)+d.quals.filter(q=>!a.ps.some(p=>p.q.includes(q))).length+
+ return Math.max(0,d.crew-a.crew)/(d.crew||1)+Math.max(0,(d.water||0)-a.water)/(d.water||1)+Math.max(0,(d.agt||0)-a.agt)/(d.agt||1)+Math.max(0,(d.vehicleMin||0)-a.motorCount)/(d.vehicleMin||1)+d.quals.filter(q=>!a.ps.some(p=>p.q.includes(q))).length+
  Object.entries(a.need).reduce((n,[k,x])=>n+Math.max(0,x-(a.mat[k]||0))/x,0)+(d.vehicleGroups||[]).filter(g=>!a.vs.some(v=>g.types.includes(v.type))).length*2;
 }
 // Greedy, conservative grouping: roster and equipment may never be counted twice.
 export function capacityForIncident(s,d,at=time(s)){
  let availableVehicles=s.vehicles.filter(v=>['ready','limited'].includes(v.status)&&!v.call&&!vdef(v)?.trailer&&v.condition>=20);
- const used=new Set(),vs=[],ps=[];
+ d=planningIncident(d);const used=new Set(),vs=[],ps=[];
  let a=requirements(d,vs,ps);
  while(a.deficit>0&&availableVehicles.length){
   let best=null,score=Infinity;
   for(const v of availableVehicles){
    try{
-    const {crew}=planCrew(s,v,at,null,used);
-    const proposed=requirements(d,[...vs,v],[...ps,...crew]),value=capacityScore(d,proposed);
-    if(value<score){score=value;best={v,crew,proposed};}
+    const attachments=[null,...availableAttachments(s,v).filter(x=>!vs.includes(x))];
+    for(const attachment of attachments){try{const {crew}=planCrew(s,v,at,null,used,attachment);const group=attachment?[v,attachment]:[v];
+    const proposed=requirements(d,[...vs,...group],[...ps,...crew]),value=capacityScore(d,proposed);
+    if(value<score){score=value;best={v,crew,group,proposed};}}catch{}}
    }catch{}
   }
   if(!best)break;
   availableVehicles=availableVehicles.filter(v=>v!==best.v);
-  vs.push(best.v);ps.push(...best.crew);best.crew.forEach(p=>used.add(p.id));a=requirements(d,vs,ps);
+  vs.push(...best.group);ps.push(...best.crew);best.crew.forEach(p=>used.add(p.id));a=requirements(d,vs,ps);
  }
  return a.deficit===0&&vs.length>0?{vehicles:vs,people:ps}:null;
 }
@@ -368,9 +435,11 @@ export function createTestCall(s,k,options={}){
 }
 const minute=60000;
 function releaseVehicle(s,v,at,clean){
+ const trailer=currentAttachment(s,v);if(trailer){delete v.towId;delete trailer.towedBy;releaseVehicle(s,trailer,at,clean);}
+
  for(const k of v.crew||[]){const p=s.people.find(p=>p.id===k);if(p&&p.busy===v.id)p.busy=null;}
  v.crew=[];v.call=null;
- if(clean){v.status='post';restore(s,v,at);}
+ if(clean){v.status='post';if(s.aftercareMode!=='manual')restore(s,v,at);}
  else{v.status=v.preMissionStatus==='limited'||Object.values(v.pending||{}).some(n=>n>0)?'limited':'ready';v.until=0;}
  v.skipAftercare=false;v.cancelledRoute=false;
 }
@@ -381,15 +450,17 @@ function returnVehicle(s,c,v,at,clean=false){
  if(v.status==='enroute'){
   const f=tripProgress(v,at,st.pos,c.pos),route=v.route||fallbackRoute(st.pos,c.pos);
   duration=Math.max(1000,Math.round((at-(v.driveStart??(v.until-travelMs(v,st.pos,c.pos))))*2));
+  spendFuel(v,L.fuelTrip(vdef(v),v,(v.route?.km||km(st.pos,c.pos))*f,!!v.towId));
   v.route=prefixRoute(route,f);v.cancelledRoute=true;
   radioEvent(c,at,'Funk · Status 1',v.name+' bricht die Anfahrt ab und fährt zur Wache zurück.');
  }
- if(v.status==='onscene'||v.status==='enroute'){if(v.status==='onscene')radioEvent(c,at,'Funk · Status 1',v.name+' tritt die Rückfahrt an.');v.status='returning';v.skipAftercare=!clean;v.driveStart=at;v.until=at+duration;}
+ if(v.status==='onscene'||v.status==='enroute'){if(v.status==='onscene')radioEvent(c,at,'Funk · Status 1',v.name+' tritt die Rückfahrt an.');v.status='returning';v.skipAftercare=!clean;v.driveStart=at;v.until=at+duration;mirrorAttachment(s,v);}
 }
 export function finish(s,c,at){
  if(c.phase==='done')return;
  const a=assess(s,c),d=effectiveIncident(c),outcome=c.actual||'confirmed',noWork=outcome==='false'||outcome==='cancelled';
- const baseReward=Math.round((F.PAYOUTS[incidentKeyword(c)]||0)*(noWork?.5:1)),doorKitUsed=!noWork&&a.doorKit,doorKitBonus=doorKitUsed?Math.round(baseReward*DOOR_KIT_BONUS):0,reward=baseReward+doorKitBonus;
+ const quality=noWork?100:Math.max(20,Math.round(100-a.deficit*45));
+ const breakdown=F.rewardBreakdown(c,quality,a.doorKit),{baseReward,doorKitUsed,doorKitBonus,reward}=breakdown;
  c.phase='done';c.finished=at;if(s.active&&s.incidentPace!=='realistic'&&!activeCalls(s).length)s.nextCall=at+acceleratedDelay(s);c.cancelAt=0;c.escalateAt=0;c.supportDeadline=0;c.supportAt=0;c.nextSupport=0;
  let hurt=noWork?null:a.ps.find(p=>a.deficit>.5&&Math.random()<.12);if(hurt)hurt.injured=at+12*H;
  const records=[...(c.dispatchRecords||[])];
@@ -398,47 +469,56 @@ export function finish(s,c,at){
   const v=s.vehicles.find(v=>v.id===vid);
   if(v&&v.call===c.id)records.push(dispatchSnapshot(s,v,v.crew.map(id=>s.people.find(p=>p.id===id)).filter(Boolean),c.at));
  }
- c.report={outcome,keyword:incidentKeyword(c),missing:noWork?[]:a.missing,qmiss:noWork?[]:a.qmiss,crew:a.crew,injured:hurt?.name||null,quality:noWork?100:Math.max(20,Math.round(100-a.deficit*45)),duration:Math.max(0,Math.round((at-c.at)/minute)),external:[...c.external],reward,vehicles:records,materials:{},waterUsed:0,...(c.type==='door'?{baseReward,doorKitUsed,doorKitBonus}:{})};
+ c.report={outcome,keyword:incidentKeyword(c),missing:noWork?[]:a.missing,qmiss:noWork?[]:a.qmiss,crew:a.crew,injured:hurt?.name||null,quality,duration:Math.max(0,Math.round((at-c.at)/minute)),external:[...c.external],reward,rewardBreakdown:breakdown,vehicles:records,materials:{},consumed:{},reusable:{},waterUsed:0,foamRequired:!noWork&&a.foamRequired,foamUsed:!noWork&&a.foamReady,supporting:noWork?[]:a.supporting,...(c.type==='door'?{baseReward,doorKitUsed,doorKitBonus}:{})};
  delete c.dispatchRecords;
  F.book(s,reward,'Einsatzvergütung',incidentName(c)+(noWork?(outcome==='false'?' · Fehlalarm':' · Abbruch'):'' )+(doorKitUsed?' · Zieh-Fix-Koffer (+10 %)':''),at);
  // Consume only the required aggregate material, not the full demand on every vehicle.
- const remaining={...d.need};let waterRemaining=d.water||0;
+ const remaining={...a.need};let waterRemaining=d.water||0;
+ if(a.foamRequired&&!a.foamReady){delete remaining.schaum;delete remaining.zumischer;delete remaining.schaumrohr;}
+ for(const k of a.supporting)remaining[k]=1;
+ if(a.doorKit)remaining.cfixkoffer=1;
  for(const v of a.vs){
   if(!noWork){
    for(const [k,n] of Object.entries(remaining)){
-    if(!['b','c','pa','binder','schaum'].includes(k))continue;
-    const used=Math.min(v.load[k]||0,n);remaining[k]-=used;if(!used)continue;v.load[k]-=used;c.report.materials[k]=(c.report.materials[k]||0)+used;
-    if(['binder','schaum'].includes(k)){v.pending??={};v.pending[k]=(v.pending[k]||0)+used;}else{v.dirty[k]=(v.dirty[k]||0)+used;}
+    if(!L.loadAllowed(vdef(v),k))continue;
+    const used=Math.min(Math.max(0,(v.load[k]||0)-(v.cleanTools?.[k]||0)),n);remaining[k]-=used;if(!used)continue;
+    const kind=L.materialTreatment(k);c.report.materials[k]=(c.report.materials[k]||0)+used;
+    // Local tools stay physically present, marked for cleaning; workshop items are exchanged.
+    if(kind==='clean'){v.cleanTools??={};v.cleanTools[k]=(v.cleanTools[k]||0)+used;c.report.reusable[k]=(c.report.reusable[k]||0)+used;}
+    else{v.load[k]-=used;if(kind==='consume'){v.pending??={};v.pending[k]=(v.pending[k]||0)+used;c.report.consumed[k]=(c.report.consumed[k]||0)+used;}else{v.dirty[k]=(v.dirty[k]||0)+used;c.report.reusable[k]=(c.report.reusable[k]||0)+used;}}
    }
    const usedWater=Math.min(v.water,waterRemaining);v.water-=usedWater;waterRemaining-=usedWater;c.report.waterUsed+=usedWater;
+   spendFuel(v,L.fuelWork(vdef(v),v,Math.min(d.minutes,Math.max(0,(at-(c.workBaseAt||at))/60000)),usedWater>0));
+   v.prepMinutes=L.aftercareMinutes(d,c.report);v.needsCleaning=true;
    v.condition=Math.max(10,v.condition-(variantFor(vdef(v),v.variant)?.era==='ddr'?4:variantFor(vdef(v),v.variant)?.era==='old'?3:2));
    for(const k of v.crew){const p=s.people.find(p=>p.id===k);if(p)p.experience++;}
   }
  }
- for(const v of s.vehicles.filter(v=>v.call===c.id&&['assembling','enroute','onscene'].includes(v.status)))returnVehicle(s,c,v,at,!noWork&&v.status==='onscene');
+ for(const v of s.vehicles.filter(v=>v.call===c.id&&!v.towedBy&&['assembling','enroute','onscene'].includes(v.status)))returnVehicle(s,c,v,at,!noWork&&v.status==='onscene');
  radioEvent(c,at,'Einsatzleitung · Abschluss',closingText(c.report));log(s,incidentName(c)+' abgeschlossen'+(noWork?' ('+(outcome==='false'?'Fehlalarm':'Abbruch')+')':'')+'.');
 }
 function refreshWork(s,c,at){
  const d=effectiveIncident(c),a=assess(s,c);
  if(a.doorKit&&!c.doorKitAnnounced){c.doorKitAnnounced=true;radioEvent(c,at,'Einsatzleitung · Lage','Zieh-Fix-Koffer und ausgebildete Einsatzkraft vor Ort. Der Koffer wird für die Türöffnung eingesetzt.');}
  if(c.actual==='false'){c.end=c.workBaseAt+d.minutes*minute;return;}
- const shortage=a.deficit>.3||c.actual==='escalated'&&a.deficit>0;
+ const shortage=a.deficit>.3||a.foamRequired&&!a.foamReady||c.actual==='escalated'&&a.deficit>0;
+ if(a.foamRequired&&c.foamNotice!==a.foamReady){c.foamNotice=a.foamReady;radioEvent(c,at,'Einsatzleitung · Lage',a.foamReady?'Schaumeinsatz möglich: Schaummittel, Zumischer und Schaumrohr vor Ort.':'Schaumeinsatz erforderlich. Mindestens eine Komponente fehlt; kein eigener Schaumeinsatz möglich.');}
  if(shortage&&!c.supportState){
   c.supportState='waiting';c.supportWaitExtended=false;c.supportDeadline=at+15*minute;
-  radioEvent(c,at,'Einsatzleitung','Nachforderung: Kräfte oder Material fehlen. Weitere eigene Fahrzeuge können innerhalb von 15 Minuten alarmiert werden; andernfalls unterstützt die Nachbarfeuerwehr.');
+  radioEvent(c,at,'Einsatzleitung','Nachforderung: '+[...(a.crew<d.crew?['Einsatzkräfte: '+a.crew+' / '+d.crew]:[]),...a.missing,...a.qmiss.map(q=>'Qualifikation '+q)].join('; ')+'. Weitere eigene Fahrzeuge können innerhalb von 15 Minuten alarmiert werden; andernfalls unterstützt die Nachbarfeuerwehr.');
  }else if(!shortage&&['waiting','enroute'].includes(c.supportState)){
   radioEvent(c,at,'Einsatzleitung','Die eigenen nachalarmierten Kräfte decken den Bedarf. Keine weitere externe Unterstützung erforderlich.');
   c.supportState=null;c.supportDeadline=0;c.supportAt=0;c.external=c.external.filter(x=>x!=='Nachbarfeuerwehr');
  }
  // Recalculate from the phase start, not the latest arrival; add time for shortfalls.
  const factor=c.supportState==='arrived'?1+a.deficit*.25:1+a.deficit;
- c.end=Math.max(at+5*minute,(c.workBaseAt||at)+d.minutes*minute*factor);
+ c.end=Math.max(at+5*minute,(c.workBaseAt||at)+d.minutes*minute*factor*(a.supporting.length?.95:1));
  if(c.escalateAt)c.end=Math.max(c.end,c.escalateAt+minute);
  if(c.supportDeadline)c.end=Math.max(c.end,c.supportDeadline+20*minute);
  if(c.supportAt)c.end=Math.max(c.end,c.supportAt+5*minute);
 }
 function arrive(s,c,v,at){
- v.status='onscene';
+ v.status='onscene';mirrorAttachment(s,v);spendFuel(v,L.fuelTrip(vdef(v),v,v.route?.km||km(station(s,v.station).pos,c.pos)*1.5,!!v.towId));
  if(c.phase==='done'){returnVehicle(s,c,v,at,false);return;}
  const first=!c.revealed||c.phase!=='working';c.revealed=true;c.phase='working';c.cancelAt=0;
  radioEvent(c,at,'Funk · Status 4',v.name+' hat die Einsatzstelle erreicht.');
@@ -450,14 +530,17 @@ function arrive(s,c,v,at){
   if(c.actual==='false'){radioEvent(c,at,'Einsatzleitung · Lage',c.scene+' Kontrollzeit: '+c.plan.checkMinutes+' Minuten.');refreshWork(s,c,at);log(s,v.name+' an Einsatzstelle.');return;}
  }
  const a=assess(s,c);
- radioEvent(c,at,'Einsatzleitung · Lage',first?arrivalText(v,a,effectiveIncident(c),c):v.name+' verstärkt die Einsatzkräfte. Jetzt '+a.crew+' eigene Kräfte und '+a.vs.length+' Fahrzeuge vor Ort.');
+ radioEvent(c,at,'Einsatzleitung · Lage',first?arrivalText(v,a,effectiveIncident(c),c):v.name+' verstärkt die Einsatzkräfte. Jetzt '+a.crew+' eigene Kräfte und '+a.motorCount+' Fahrzeuge vor Ort.');
  refreshWork(s,c,at);log(s,v.name+' an Einsatzstelle.');
 }
 function escalate(s,c,at){
  c.escalateAt=0;c.actual='escalated';c.currentKeyword=upgradeKeyword(c);c.workBaseAt=at;c.scene=outcomeScene(c);
  radioEvent(c,at,'Einsatzleitung · Lageänderung',c.scene+(c.currentKeyword!==lookup(incidents,c.type).name.split(' · ')[0]?' Einsatzstichwort erhöht auf '+c.currentKeyword+'.':' Einsatzstichwort bleibt '+c.currentKeyword+'.'));
- refreshWork(s,c,at);
- if(c.supportState==='waiting')radioEvent(c,at,'Einsatzleitung','Nachforderung: Bitte den aktualisierten Kräfte- und Materialbedarf prüfen.');
+ const alreadyWaiting=c.supportState==='waiting';refreshWork(s,c,at);
+ if(alreadyWaiting&&c.supportState==='waiting'){
+  const d=effectiveIncident(c),a=assess(s,c),needs=[...(a.crew<d.crew?['Einsatzkräfte: '+a.crew+' / '+d.crew]:[]),...a.missing,...a.qmiss.map(q=>'Qualifikation '+q)];
+  radioEvent(c,at,'Einsatzleitung','Nachforderung aktualisiert: '+needs.join('; ')+'. Noch '+Math.max(0,Math.ceil((c.supportDeadline-at)/minute))+' Minuten bis zur externen Alarmierung.');
+ }
 }
 function cancelCall(s,c,at){
  c.actual='cancelled';c.cancelAt=0;c.revealed=false;
@@ -474,12 +557,12 @@ function handleVehicleEvent(s,v,at){
  }else if(status==='post'){restore(s,v,at);}
  else if(status==='assembling'){
   if(!c||c.phase==='done'){releaseVehicle(s,v,at,false);return;}
-  v.status='enroute';v.driveStart=at;v.until=at+travelMs(v,station(s,v.station).pos,c.pos);
+  v.status='enroute';v.driveStart=at;v.until=at+travelMs(v,station(s,v.station).pos,c.pos);mirrorAttachment(s,v);
   radioEvent(c,at,'Funk · Status 3',v.name+' ist ausgerückt und befindet sich auf Anfahrt.');
   if(c.plan?.cancel&&!c.revealed&&!c.cancelAt)c.cancelAt=at+Math.max(1000,Math.floor((v.until-at)*.5));
  }else if(status==='enroute'){
   if(!c){releaseVehicle(s,v,at,false);return;}arrive(s,c,v,at);
- }else if(status==='returning'){const clean=!v.skipAftercare;if(c){radioEvent(c,at,clean?'Funk · Status 6':'Funk · Status 2',v.name+(clean?' ist an der Wache; Nachbereitung beginnt.':' ist an der Wache zurück.'));if(clean)v.aftercareCall=c.id;}releaseVehicle(s,v,at,clean);}
+ }else if(status==='returning'){spendFuel(v,L.fuelTrip(vdef(v),v,v.route?.km||(c?km(station(s,v.station).pos,c.pos)*1.5:0),!!v.towId));const clean=!v.skipAftercare;if(c){radioEvent(c,at,clean?'Funk · Status 6':'Funk · Status 2',v.name+(clean?' ist an der Wache; Nachbereitung beginnt.':' ist an der Wache zurück.'));if(clean)v.aftercareCall=c.id;}releaseVehicle(s,v,at,clean);}
 }
 // Process all due transitions in chronological order, also when the game was closed.
 function tickMissions(s,now){
@@ -488,8 +571,9 @@ function tickMissions(s,now){
  while(iterations++<10000){
   let event=null;const offer=(at,action)=>{if(Number.isFinite(at)&&at>0&&at<=now&&(!event||at<event.at))event={at,action};};
   for(const v of s.vehicles){
+   if(v.towedBy)continue;
    if(['ordered','cleaning','maintenance','assembling','enroute','returning'].includes(v.status))offer(v.until,at=>handleVehicleEvent(s,v,at));
-   else if(v.status==='post')offer(now,at=>handleVehicleEvent(s,v,at));
+   else if(v.status==='post'&&s.aftercareMode!=='manual')offer(now,at=>handleVehicleEvent(s,v,at));
   }
   for(const c of s.calls){
    if(c.phase==='responding')offer(c.cancelAt,at=>cancelCall(s,c,at));
@@ -514,14 +598,31 @@ function tickMissions(s,now){
   if(!event)break;event.action(event.at);
  }
 }
-export function restore(s,v,at=time(s)){
- if(!['post','limited'].includes(v.status))throw Error('Keine Nachbereitung möglich.');
- const st=station(s,v.station);v.pending??={};
- for(const [k,n] of Object.entries(v.dirty||{})){v.pending[k]=(v.pending[k]||0)+n;st.dirty[k]=(st.dirty[k]||0)+n;}
- for(const [k,n] of Object.entries(v.pending)){
-  const replacement=Math.min(n,st.stock[k]||0);st.stock[k]=(st.stock[k]||0)-replacement;v.load[k]=(v.load[k]||0)+replacement;v.pending[k]-=replacement;
+export function restore(s,v,at=time(s),actions=['clean','process','stock','water','fuel']){
+ if(!['post','limited'].includes(v.status)||v.call||v.towedBy)throw Error('Keine Nachbereitung möglich.');
+ const st=station(s,v.station);v.pending??={};v.dirty??={};let changed=false;
+ if(actions.includes('clean')){v.cleanTools={};v.needsCleaning=false;changed=true;}
+ if(actions.includes('process')){
+  for(const [k,n] of Object.entries(v.dirty)){
+   let count=Math.min(n,Math.max(0,capacity(st,'lager')-occupiedStock(s,st)));
+   // Exchange clean reserves first if this frees enough space for the dirty equipment.
+   if(actions.includes('stock')&&count<n&&L.loadAllowed(vdef(v),k)){
+    const swap=Math.min(n-count,st.stock[k]||0);if(swap){st.stock[k]-=swap;v.load[k]=(v.load[k]||0)+swap;st.dirty[k]=(st.dirty[k]||0)+swap;v.dirty[k]-=swap;changed=true;}
+   }
+   if(count){st.dirty[k]=(st.dirty[k]||0)+count;v.dirty[k]-=count;v.pending[k]=(v.pending[k]||0)+count;changed=true;}
+  }
+  v.dirty=Object.fromEntries(Object.entries(v.dirty).filter(([,n])=>n>0));
  }
- v.limitedAfter=Object.values(v.pending).some(n=>n>0);v.dirty={};v.water=vdef(v).water;v.status='cleaning';v.until=at+5*60000;
+ if(actions.includes('stock'))for(const [k,n] of Object.entries(v.pending)){
+  if(!L.loadAllowed(vdef(v),k))continue;
+  const replacement=Math.min(n,st.stock[k]||0);if(!replacement)continue;
+  st.stock[k]-=replacement;v.load[k]=(v.load[k]||0)+replacement;v.pending[k]-=replacement;changed=true;
+ }
+ if(actions.includes('water')&&v.water<vdef(v).water){v.water=vdef(v).water;changed=true;}
+ const fuelDone=actions.includes('fuel')&&fuelPercent(v)<50&&topUpFuel(s,v,at,false);
+ const planned=Math.max(v.prepMinutes||5,fuelDone?5:0),limited=!!(sum(v.pending)||sum(v.dirty)||sum(v.cleanTools)||v.needsCleaning||v.water<vdef(v).water);
+ v.limitedAfter=limited;v.status='cleaning';v.until=at+planned*60000;v.prepMinutes=0;
+ if(s.aftercareMode==='auto'&&actions.includes('process')&&!st.cleanEnd&&sum(st.dirty)){try{startMaterialCleaning(s,st,at);}catch{}}
 }
 export function startMaintenance(s,v,at=time(s)){
  if(!s.vehicles.includes(v)||!['ready','limited'].includes(v.status))throw Error('Fahrzeug nicht verfügbar.');
@@ -530,14 +631,15 @@ export function startMaintenance(s,v,at=time(s)){
 }
 export function startMaterialCleaning(s,st,at=time(s)){
  if(!s.stations.includes(st)||st.cleanEnd)throw Error('Aufbereitung läuft bereits.');
- if(!sum(st.dirty))throw Error('Kein verschmutztes Material.');
- const central=s.stations.filter(t=>t.type==='main'||t.type==='ftz');if(!central.some(st=>st.rooms.some(r=>r.type==='as'))||!central.some(st=>st.rooms.some(r=>r.type==='schlauch')))throw Error('Zentrale Atemschutz- und Schlauchwerkstatt erforderlich.');
- st.cleanEnd=at+P.materialDuration(s,st.id,st.dirty);
+ const eligible=Object.fromEntries(Object.entries(st.dirty).filter(([k,n])=>n>0&&(!L.workshopFor(k)||st.rooms.some(r=>r.type===L.workshopFor(k)))));
+ if(!sum(eligible))throw Error('Passende Werkstatt an diesem Standort erforderlich. Verschmutztes Material ggf. zur FTZ transportieren.');
+ st.cleanBatch=eligible;for(const [k,n] of Object.entries(eligible))st.dirty[k]-=n;
+ st.cleanEnd=at+P.materialDuration(s,st.id,eligible);
 }
-export function tick(s,now=time(s),allowAuto=true){F.tickEconomy(s,now);for(let t of s.training.filter(t=>t.end<=now)){let p=s.people.find(p=>p.id===t.p);if(p){p.q.push(t.k);p.busy=null;log(s,p.name+' hat '+lookup(courses,t.k).name+' abgeschlossen.');F.mail(s,'info','Lehrgang abgeschlossen',p.name+' hat '+(lookup(courses,t.k).name.startsWith('Lehrgang ')?'den ':'den Lehrgang ')+lookup(courses,t.k).name+' erfolgreich abgeschlossen.',{},t.end)}let a=s.people.find(p=>p.id===t.instructor);if(a)a.busy=null;}s.training=s.training.filter(t=>t.end>now);
+export function tick(s,now=time(s),allowAuto=true){F.tickEconomy(s,now);for(let t of s.training.filter(t=>t.end<=now)){let p=s.people.find(p=>p.id===t.p);if(p){p.q.push(t.k);if(t.k==='BE'||t.k==='CE')p.trailerLicense=t.k;p.busy=null;log(s,p.name+' hat '+lookup(courses,t.k).name+' abgeschlossen.');F.mail(s,'info','Lehrgang abgeschlossen',p.name+' hat '+(lookup(courses,t.k).name.startsWith('Lehrgang ')?'den ':'den Lehrgang ')+lookup(courses,t.k).name+' erfolgreich abgeschlossen.',{},t.end)}let a=s.people.find(p=>p.id===t.instructor);if(a)a.busy=null;}s.training=s.training.filter(t=>t.end>now);
  P.tickPersonnel(s,now);
  tickMissions(s,now);
- for(let st of s.stations){if(st.cleanEnd&&st.cleanEnd<=now){for(let [k,n] of Object.entries(st.dirty))st.stock[k]=(st.stock[k]||0)+n;st.dirty={};st.cleanEnd=0;}if(st.type!=='ftz'&&st.youth&&st.nextYouth<=now){addApplicant(s,person(st,false));st.nextYouth=now+P.youthInterval(s,st.id);}}
+ for(let st of s.stations){if(st.cleanEnd&&st.cleanEnd<=now){const batch=st.cleanBatch||st.dirty;for(let [k,n] of Object.entries(batch))st.stock[k]=(st.stock[k]||0)+n;if(!st.cleanBatch)st.dirty={};else st.dirty=Object.fromEntries(Object.entries(st.dirty).filter(([,n])=>n>0));delete st.cleanBatch;st.cleanEnd=0;}if(st.type!=='ftz'&&st.youth&&st.nextYouth<=now){addApplicant(s,person(st,false));st.nextYouth=now+P.youthInterval(s,st.id);}}
  // One regular application per elapsed 24-hour interval, including time spent offline.
  if(!s.applicantDaily||!Number.isFinite(s.nextApplicant))migrateGame(s);
  const eligible=s.stations.filter(st=>st.type!=='ftz');
@@ -547,4 +649,4 @@ export function tick(s,now=time(s),allowAuto=true){F.tickEconomy(s,now);for(let 
   s.nextApplicant=at+D;
   log(s,'Neuer Aufnahmeantrag eingegangen.');
  }
- if(allowAuto&&s.active)automaticScheduleTick(s,now);s.lastTick=now;return s}
+ tickLogistics(s,now);if(allowAuto&&s.active)automaticScheduleTick(s,now);s.lastTick=now;return s}

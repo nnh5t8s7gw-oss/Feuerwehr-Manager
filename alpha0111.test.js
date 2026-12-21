@@ -11,7 +11,7 @@ const setup=()=>{const s=E.createGame();s.people.forEach(p=>{p.start=-1;p.home=[
 const by=id=>incidents.find(d=>d.id===id);
 const add=(s,type='hlf')=>{const st=E.newStation(s,'Wache '+s.stations.length,'local',s.pos);E.equipStation(s,st);E.members(s,st.id).forEach(p=>{p.start=-1;p.home=[...s.pos];p.work=[...s.pos]});const v=E.makeVehicle(st,type,true);s.vehicles.push(v);return v};
 function step(s,at){s.offset=at-Date.now();E.tick(s,at,false);}
-function launch(s,v=s.vehicles[0],id='b1',outcome='confirmed'){const c=E.createCall(s,id,{outcome,cancel:false});E.dispatch(s,c,v);step(s,v.until);step(s,v.until);return c;}
+function launch(s,v=s.vehicles[0],id='b1',outcome='confirmed'){const c=E.createCall(s,id,{outcome,cancel:false});if(id==='b1')c.scene='Brennender Unrat.';E.dispatch(s,c,v);step(s,v.until);step(s,v.until);return c;}
 
 test('FTZ kostet 500 Euro; Fahrzeugkauf neu und gebraucht in 15 Minuten, bestehende Bestellung unverändert',()=>{
  const s=E.createGame('Test',undefined,'new'),st=s.stations[0],cash=s.money,ftz=E.buildStation(s,'FTZ','ftz',s.pos);
@@ -67,7 +67,7 @@ test('Keine Doppelbelegung: zwei Fahrzeuge können nicht dieselben neun Kräfte 
  s.people.forEach(p=>p.busy='test');assert.equal(E.capacityForIncident(s,by('b1')),null);
 });
 test('Neue Einsatzstichwörter, Material- und Fahrzeuganforderungen, keine Spezialfahrzeuge bei Fehlalarm',()=>{
- assert.equal(incidents.length,27);
+ assert.equal(incidents.length,31);
  for(const id of ['flat','roof','basement','industrial','rescuefire','truck','industrialrescue','multicrash']){
   const d=by(id);assert.ok(F.rewardFor(d)>0);assert.ok(d.vehicleMin>=2);assert.notEqual(locationKind(id),'open');assert.notEqual(chooseScene(id,locationKind(id),()=>0),chooseScene(id,locationKind(id),()=>.9));
  }
@@ -81,10 +81,10 @@ test('Abschluss wird sofort archiviert; Auswertung, Verbrauch und Namen über Fa
  step(s,finish);
  assert.equal(E.activeCalls(s).length,0);assert.equal(E.archivedCalls(s)[0].id,c.id);
  assert.equal(c.report.vehicles[0].name,'Archiv HLF 20');assert.deepEqual(c.report.vehicles[0].crew.map(p=>p.name),crew);
- assert.deepEqual(c.report.materials,{c:2});assert.equal(c.report.waterUsed,300);assert.equal(c.report.reward,350);
+ assert.deepEqual(c.report.materials,{c:2,rohr:1,licht:1});assert.equal(c.report.waterUsed,300);assert.ok(c.report.reward>=553&&c.report.reward<=823);assert.equal(c.report.rewardBreakdown.tariff,650);
  step(s,v.until);step(s,v.until);assert.ok(c.radio.some(r=>r.source.includes('Status 2')));
  E.renameVehicle(s,v,'Neuer Name');E.sellVehicle(s,v);
- const t=E.migrateGame(JSON.parse(JSON.stringify(s)));assert.equal(E.archivedCalls(t)[0].report.vehicles[0].name,'Archiv HLF 20');assert.deepEqual(t.calls[0].report.materials,{c:2});
+ const t=E.migrateGame(JSON.parse(JSON.stringify(s)));assert.equal(E.archivedCalls(t)[0].report.vehicles[0].name,'Archiv HLF 20');assert.deepEqual(t.calls[0].report.materials,{c:2,rohr:1,licht:1});
  assert.equal(t.finance.entries.filter(e=>e.category==='Einsatzvergütung').length,1);
 });
 test('Alte Berichte werden nicht erfunden, alte Spielstände erhalten keinen erneuten Startalarm',()=>{

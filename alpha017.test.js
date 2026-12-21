@@ -52,7 +52,7 @@ test('Vollständiges Preisverzeichnis und Ausbildungskosten',()=>{
 });
 test('Einsatzvergütung für jeden existierenden Einsatztyp, keine doppelte Auszahlung, dynamische Lagen',()=>{
  assert.ok(incidents.every(d=>F.rewardFor(d)>0));
- const s=E.createGame(),c=E.createCall(s,'b1'),before=s.money;c.phase='working';E.finish(s,c,E.time(s));E.finish(s,c,E.time(s));assert.equal(s.money,before+350);assert.equal(c.report.reward,350);assert.equal(s.finance.entries.filter(e=>e.category==='Einsatzvergütung').length,1);
+ const s=E.createGame(),c=E.createCall(s,'b1'),before=s.money;c.plan.factor=1;c.phase='working';E.finish(s,c,E.time(s));E.finish(s,c,E.time(s));assert.equal(s.money,before+650);assert.equal(c.report.reward,650);assert.equal(s.finance.entries.filter(e=>e.category==='Einsatzvergütung').length,1);
  assert.notEqual(chooseScene('b1','road',()=>0),chooseScene('b1','road',()=>.5));assert.match(chooseScene('b1','road',()=>.3),/Mülltonne/);
  assert.equal(c.scene,JSON.parse(JSON.stringify(c)).scene);
 });

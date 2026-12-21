@@ -1,12 +1,35 @@
-import {variantFor} from './vehicle-catalog.js?v=0.1.16';
-import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.16';
+import {variantFor} from './vehicle-catalog.js?v=0.1.18';
+import {D,H,vehicles,incidents,courses} from './data.js?v=0.1.18';
 const uid=()=>Math.random().toString(36).slice(2,10);
 const now=s=>Date.now()+s.offset;
 const randomDays=(min,max)=> (min+Math.random()*(max-min))*D;
 export const START_CAPITAL={takeover:100000,new:200000};
 export const STATION_PRICES={local:50000,main:50000,ftz:500};
-export const PAYOUTS={F01:350,F02:750,F03:1500,F04:3000,F05:4000,TH1:250,TH2:1000,TH3:2000,TH4:3500,GSL:5000};
-export const rewardFor=d=>PAYOUTS[d.name.split(' · ')[0]]||0;
+// Per-type game tariffs, not real municipal fees. The simulated scene determines
+// the variation; sending unnecessary units or delaying the mission cannot increase it.
+export const PAYOUTS=Object.freeze({
+ b1:650,b2:1200,container:950,pkw:1450,flaeche:1050,rauchmelder:700,bma:900,
+ th1:550,th2:1800,rd:450,veg:2200,ev:2500,chimney:1200,shed:1400,
+ flat:3000,roof:4200,basement:3300,industrial:7200,rescuefire:8000,
+ door:500,tree:750,flood:850,animal:500,storm:1600,truck:4200,industrialrescue:3500,multicrash:6500,lkwbrand:3400,wohnwagen:1550,wohnmobil:1850,kleidercontainer:1050
+});
+export const rewardFor=d=>PAYOUTS[d?.id]||0;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+export function rewardBreakdown(c,quality,doorKit=false){
+ const tariff=rewardFor(incidents.find(d=>d.id===c.type)),outcome=c.actual||'confirmed';
+ const noWork=outcome==='false'||outcome==='cancelled';
+ const planned=Number.isFinite(c.plan?.factor)?c.plan.factor:outcome==='minor'?.625:1;
+ const factor=noWork?.5:outcome==='minor'?clamp(planned,.5,.75):clamp(planned,.85,1.15)*(outcome==='escalated'?1.65:1);
+ const adjusted=Math.round(tariff*factor+1e-8);
+ const qualityPercent=noWork?0:quality>=100?10:quality>=90?5:0;
+ const qualityBonus=Math.round(adjusted*qualityPercent/100),baseReward=adjusted+qualityBonus;
+ const doorKitUsed=c.type==='door'&&!noWork&&doorKit,doorKitBonus=doorKitUsed?Math.round(baseReward*.1):0;
+ return {tariff,factor,adjusted,qualityPercent,qualityBonus,baseReward,doorKitUsed,doorKitBonus,reward:baseReward+doorKitBonus};
+}
+export function regularRewardRange(d){
+ const tariff=rewardFor(d),low=Math.round(tariff*.85+1e-8),high=Math.round(tariff*1.15+1e-8);
+ return [low,high+Math.round(high*.1)];
+}
 export const dailyVehicleCost=v=>{const d=vehicles.find(d=>d.id===v.type);const base=d?.category==='command'?25:d?.trailer?15:['fire','tank'].includes(d?.category)?75:100;return base+(variantFor(d,v.variant)?.era==='ddr'?25:variantFor(d,v.variant)?.era==='old'?15:0);};
 export const dailyBudget=(s,at=now(s))=>{
  const stations=s.stations.filter(st=>st.type!=='ftz').length,ftz=s.stations.length-stations;
